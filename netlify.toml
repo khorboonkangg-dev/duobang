@@ -1,0 +1,23 @@
+# Netlify configuration
+# Deploys only what the website needs: a clean "deploy/" folder produced by
+# scripts/stage-netlify.mjs. Dev-only folders (node_modules, dist, .history,
+# .tools, deepseek-harness, ...) are never uploaded.
+
+[build]
+  command = "node scripts/stage-netlify.mjs"
+  publish = "deploy"
+
+[[headers]]
+  for = "/*.glb"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.exe"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.pdf"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

@@ -1,0 +1,171 @@
+{
+  "results": [
+    {
+      "name": "首次打开未写入完成标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "进入学习中心自动触发 STEP 1",
+      "ok": true,
+      "detail": "STEP 1 / 3"
+    },
+    {
+      "name": "任务一文案符合需求",
+      "ok": true,
+      "detail": "👋 欢迎！这是你的第一台 V8 引擎。请点击画面中【黄色的火花塞】，把它拆下来。"
+    },
+    {
+      "name": "引导期只显示引擎卡",
+      "ok": true,
+      "detail": "[{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":true},{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":false},{\"d\":\"block\",\"t\":true,\"e\":true,\"c\":false},{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"e\":false,\"c\":false}]"
+    },
+    {
+      "name": "3D 引擎加载完成",
+      "ok": true,
+      "detail": "ready"
+    },
+    {
+      "name": "引擎就绪后出现火花塞定位提示",
+      "ok": true,
+      "detail": "✅ 引擎已就绪 · 左右拖动可旋转视角，点击两侧黄色火花塞"
+    },
+    {
+      "name": "找到黄色火花塞零件",
+      "ok": true,
+      "detail": "part-14 火花塞"
+    },
+    {
+      "name": "真实鼠标点击画布选中火花塞",
+      "ok": true,
+      "detail": "part-14"
+    },
+    {
+      "name": "拆解提示显示火花塞名称",
+      "ok": true,
+      "detail": "🧩 火花塞 · 已拆解"
+    },
+    {
+      "name": "拆下后触发 +50 经验提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "进入 STEP 2 且经验累计 50",
+      "ok": true,
+      "detail": "STEP 2 / 3 ⭐ 经验 +50"
+    },
+    {
+      "name": "任务二文案符合需求",
+      "ok": true,
+      "detail": "⚡ 现在，把【红色】的线连接到电源的正极。"
+    },
+    {
+      "name": "只显示电路卡并隐藏元件库",
+      "ok": true,
+      "detail": "{\"palette\":\"none\",\"cards\":[{\"d\":\"none\",\"t\":false,\"c\":false},{\"d\":\"block\",\"t\":true,\"c\":true},{\"d\":\"none\",\"t\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"c\":false},{\"d\":\"none\",\"t\":false,\"c\":false}]}"
+    },
+    {
+      "name": "任务二预置电源与灯泡",
+      "ok": true,
+      "detail": "[{\"id\":\"p1\",\"kind\":\"battery12\",\"x\":18,\"y\":165,\"w\":142,\"h\":86,\"burnt\":false,\"closed\":false},{\"id\":\"p2\",\"kind\":\"bulb12\",\"x\":592,\"y\":162,\"w\":96,\"h\":104,\"burnt\":false,\"closed\":false}]"
+    },
+    {
+      "name": "任务二已预接负极",
+      "ok": true,
+      "detail": "[{\"id\":\"w1\",\"a\":{\"partId\":\"p1\",\"term\":\"neg\"},\"b\":{\"partId\":\"p2\",\"term\":\"neg\"}}]"
+    },
+    {
+      "name": "正极接线柱出现呼吸提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "正极接通后灯泡点亮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "接通后触发第二个 +50 经验提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "STEP 3 弹出结业弹窗",
+      "ok": true,
+      "detail": "🎖️ TRAINING COMPLETE · 3 / 3 🎉 恭喜你！你已完成基础培训，获得【初级机械师】徽章！ 3 个引导任务全部完成 · 累计 +100 经验 学习中心的 3D 引擎、电路沙盒等全部模块已解锁，可以自由探索了。 进入实验室 徽章保存在本机浏览器 · 下次进入不会再打断你"
+    },
+    {
+      "name": "结业烟花/彩纸生效",
+      "ok": true,
+      "detail": "84 pieces"
+    },
+    {
+      "name": "进度到 3/3 且经验 100",
+      "ok": true,
+      "detail": "⭐ 经验 +100"
+    },
+    {
+      "name": "弹窗出现时收起引导面板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "点「进入实验室」写入完成标记",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "完成后关闭遮罩并恢复全部模块",
+      "ok": true,
+      "detail": "{\"done\":\"true\",\"rootOpen\":false,\"rewardOpen\":false,\"active\":false,\"toast\":\"🎉 已解锁全部功能，开始自由探索吧！\",\"hiddenCards\":0}"
+    },
+    {
+      "name": "刷新后不再弹出引导",
+      "ok": true,
+      "detail": "{\"done\":\"true\",\"rootOpen\":false,\"active\":false,\"hiddenCards\":0}"
+    },
+    {
+      "name": "手机端引导面板自适应不溢出",
+      "ok": true,
+      "detail": "{\"panel\":{\"left\":12,\"right\":378,\"bottom\":828,\"width\":366},\"skipVisible\":true,\"step\":\"STEP 1 / 3\",\"vw\":390,\"vh\":844,\"hiddenCards\":6}"
+    },
+    {
+      "name": "手机端保留「跳过引导」按钮",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "跳过引导写入标记并恢复模块",
+      "ok": true,
+      "detail": "{\"done\":\"true\",\"rootOpen\":false,\"active\":false,\"hiddenCards\":0}"
+    },
+    {
+      "name": "跳过并刷新后不再触发引导",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无 JS 运行时报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无新增 console.error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "engineReady": true,
+  "sparkInfo": {
+    "id": "part-14",
+    "name": "火花塞",
+    "screen": {
+      "x": 719.0542397218125,
+      "y": 343.6680373946764,
+      "z": 0.9753203940871167
+    }
+  }
+}
