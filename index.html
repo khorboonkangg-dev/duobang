@@ -1,0 +1,2944 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuoBang · 2027 冠军田径 Hub</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e63946">
+<script id="dbFirstRunBoot">
+/* 首次打开：先给 <html> 打上 hm-first-run，橙色开场页接管，避免主页白屏/闪烁 */
+(function () {
+  try {
+    var v = window.localStorage.getItem('duobang_onboarded');
+    if (!(v === '1' || v === 'true' || v === 'yes')) document.documentElement.classList.add('hm-first-run');
+  } catch (e) {
+    document.documentElement.classList.add('hm-first-run');
+  }
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Leaflet 地图 -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- GLTFLoader -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<!-- CodeMirror：创造模式（轻量 Web IDE）代码高亮 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/home-minimal.css">
+<link rel="stylesheet" href="css/home-overlay.css">
+<link rel="stylesheet" href="css/home-plan.css">
+<link rel="stylesheet" href="css/home-drawer.css">
+<link rel="stylesheet" href="css/home-onboarding.css">
+
+<!-- ===== 毛玻璃（Glassmorphism）全局主题：深色动态光晕 + 半透明磨砂容器 ===== -->
+
+
+
+
+
+
+
+
+
+
+<script id="dbRenderModeRuntime" src="js/render-mode.js"></script>
+</head>
+<body class="hm-home-active">
+
+<!-- 夜间模式 + 网站资料 按钮 -->
+<button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+<button id="info-toggle" onclick="openSiteInfo()" title="网站资料">ℹ️</button>
+
+<!-- 语言选择 -->
+<div id="langOverlay">
+  <div class="lang-box">
+    <img src="logo.png" alt="DuoBang" class="lang-logo" onerror="this.src='https://via.placeholder.com/80?text=Logo'">
+    <h1 class="lang-title">DuoBang</h1>
+    <p class="lang-tagline" data-i18n="tagline">发现，寻找，解决问题</p>
+    <p class="lang-subtitle" data-i18n="langSubtitle">Choose your language · Pilih bahasa · 选择语言</p>
+    <button type="button" id="authStatusBtn" class="auth-status-btn" onclick="handleAuthStatusClick()" title="登录 / 注册">
+      <span id="authStatusLabel">👤 登录 / 注册</span>
+    </button>
+    <p class="auth-status-note" id="authStatusNote">游客模式 · 可自由试玩</p>
+
+    <!-- 桌面端：布局模式切换（默认 / 自定义）；手机端由 CSS 隐藏，改用全屏滑动引擎 -->
+    <div class="layout-mode-box" id="layoutModeBox">
+      <label class="layout-mode-label" for="layoutModeSelect" data-i18n="layoutModeLabel">布局模式</label>
+      <select id="layoutModeSelect">
+        <option value="default" data-i18n="layoutModeDefault">默认</option>
+        <option value="custom" data-i18n="layoutModeCustom">自定义</option>
+      </select>
+      <p class="layout-mode-note" id="layoutModeNote" data-i18n="layoutModeNote">默认：内置四维度卡片。自定义：优先渲染你在创造模式里保存的个性化布局。</p>
+    </div>
+    <div class="lang-buttons">
+      <label class="lang-select-label" for="langSelect">🌐 语言</label>
+      <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+        <option value="zh">🇨🇳 中文</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="ms">🇲🇾 Bahasa Melayu</option>
+        <option value="ta">🇮🇳 தமிழ்</option>
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="pt">🇵🇹 Português</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+    </div>
+    <button type="button" class="data-manager-btn" id="dataManagerBtn" onclick="openDataManager()" title="备份或恢复本机全部数据" data-i18n="dataManagerBtn">⚙️ 数据管理</button>
+  </div>
+</div>
+
+<!-- 头部 -->
+<div class="card">
+  <div class="brand">
+    <img src="logo.png" alt="DuoBang" onerror="this.src='https://via.placeholder.com/50?text=Logo'">
+    <h1 data-i18n="brand">DuoBang</h1>
+  </div>
+  <p class="slogan" data-i18n="slogan">Car service, experience sharing, learning tools</p>
+</div>
+
+<!-- 导航 (纯图形化，带有悬浮提示) -->
+<div class="tabs">
+  <button id="tabHome" class="active" onclick="showTab('home')" data-i18n-tooltip="tabHome" data-tooltip="首页">🏠</button>
+  <button id="tabBooking" onclick="showTab('booking')" data-i18n-tooltip="tabBooking" data-tooltip="维修预约">🛠️</button>
+  <button id="tabCommunity" onclick="showTab('community')" data-i18n-tooltip="tabCommunity" data-tooltip="社区">💬</button>
+  <button id="tabStudy" onclick="showTab('study')" data-i18n-tooltip="tabStudy" data-tooltip="学习中心">📚</button>
+  <button id="tabNews" onclick="showTab('news')" data-i18n-tooltip="tabNews" data-tooltip="汽车工具">🧰</button>
+  <button id="tabTech" onclick="requireAuth(function(){ showTab('tech'); })" data-i18n-tooltip="tabTech" data-tooltip="技师工作台">👨‍🔧</button>
+  <button id="tabMap" onclick="showTab('map'); loadNearbyMap()" data-i18n-tooltip="tabMap" data-tooltip="附近修车厂">🗺️</button>
+  <button id="tabGame" onclick="showTab('game')" data-i18n-tooltip="tabGame" data-tooltip="游戏">🎮</button>
+  <button id="tabDashboard" onclick="requireAuth(function(){ showTab('dashboard'); })" data-i18n-tooltip="tabDashboard" data-tooltip="我的仪表盘">📊</button>
+  <button id="tabLibrary" onclick="showTab('library')" data-i18n-tooltip="tabLibrary" data-tooltip="我的程序">📁</button>
+  <button id="tabDiscover" onclick="showTab('discover')" data-i18n-tooltip="tabDiscover" data-tooltip="应用广场">🌐</button>
+</div>
+
+<!-- 他人分享配置：预览横幅（一键克隆入库） -->
+<div id="forkBanner" role="status" aria-live="polite">
+  <span id="forkBannerText" data-i18n="forkBannerText">✨ 你正在预览他人分享的配置！</span>
+  <button type="button" class="fork-banner-btn" onclick="saveForkedConfig()" data-i18n="forkSave">💾 保存到我的作品库</button>
+  <button type="button" class="fork-banner-close" onclick="dismissForkBanner()" aria-label="关闭预览提示">✕</button>
+</div>
+
+<!-- 0. 首页 · DuoBang 创造者大厅 -->
+<div id="homeTab" class="tab active" lang="zh-CN">
+
+<section id="dbIsland" class="dbisland" data-scene="home" data-night="0" aria-label="DuoBang 3D 悬浮岛">
+  <div class="dbisland-stage" id="dbIslandStage">
+    <canvas class="dbisland-canvas" id="dbIslandCanvas" aria-label="3D 悬浮岛场景，可左右滑动循环切换"></canvas>
+    <div class="dbisland-vignette" aria-hidden="true"></div>
+    <div class="dbisland-topline" aria-hidden="true">
+      <span class="dbisland-brand"><i></i>DUOBANG · FLOATING ISLANDS</span>
+      <span class="dbisland-live"><b></b>3D LIVE</span>
+    </div>
+    <div class="dbisland-hotspots" id="dbIslandHotspots">
+      <div class="dbisland-hotspot-group" data-scene="home" role="group" aria-label="家 · 快捷入口" hidden>
+        <button type="button" class="dbisland-hotspot" data-action="dashboard" aria-label="打开家庭账单"><span class="dbisland-hotspot-icon" aria-hidden="true">📒</span><span class="dbisland-hotspot-label">账单</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="notes" aria-label="打开画板"><span class="dbisland-hotspot-icon" aria-hidden="true">📝</span><span class="dbisland-hotspot-label">画板</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="timer" aria-label="打开计时器"><span class="dbisland-hotspot-icon" aria-hidden="true">⏱️</span><span class="dbisland-hotspot-label">计时器</span></button>
+      </div>
+      <div class="dbisland-hotspot-group" data-scene="track" role="group" aria-label="田径场 · 快捷入口" hidden>
+        <button type="button" class="dbisland-hotspot" data-action="train" aria-label="进入田径训练"><span class="dbisland-hotspot-icon" aria-hidden="true">🏃</span><span class="dbisland-hotspot-label">训练</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="records" aria-label="查看田径记录"><span class="dbisland-hotspot-icon" aria-hidden="true">🏆</span><span class="dbisland-hotspot-label">记录</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="gym" aria-label="打开健身房"><span class="dbisland-hotspot-icon" aria-hidden="true">🏋️</span><span class="dbisland-hotspot-label">健身</span></button>
+      </div>
+      <div class="dbisland-hotspot-group" data-scene="garage" role="group" aria-label="修车厂 · 快捷入口" hidden>
+        <button type="button" class="dbisland-hotspot" data-action="engine" aria-label="打开引擎模块"><span class="dbisland-hotspot-icon" aria-hidden="true">⚙️</span><span class="dbisland-hotspot-label">引擎</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="circuit" aria-label="打开电路模块"><span class="dbisland-hotspot-icon" aria-hidden="true">⚡</span><span class="dbisland-hotspot-label">电路</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="race" aria-label="进入赛车游戏"><span class="dbisland-hotspot-icon" aria-hidden="true">🏎️</span><span class="dbisland-hotspot-label">赛车</span></button>
+      </div>
+      <div class="dbisland-hotspot-group" data-scene="recycle" role="group" aria-label="回收厂 · 快捷入口" hidden>
+        <button type="button" class="dbisland-hotspot" data-action="prices" aria-label="查看回收行情"><span class="dbisland-hotspot-icon" aria-hidden="true">📈</span><span class="dbisland-hotspot-label">行情</span></button>
+        <button type="button" class="dbisland-hotspot" data-action="order" aria-label="发起回收下单"><span class="dbisland-hotspot-icon" aria-hidden="true">📝</span><span class="dbisland-hotspot-label">下单</span></button>
+      </div>
+    </div>
+    <button type="button" class="dbisland-arrow dbisland-arrow--left" id="dbIslandPrev" aria-label="切换到上一个悬浮岛">‹</button>
+    <button type="button" class="dbisland-arrow dbisland-arrow--right" id="dbIslandNext" aria-label="切换到下一个悬浮岛">›</button>
+    <div class="dbisland-gesture is-hidden" id="dbIslandGesture" aria-hidden="true">
+      <span class="dbisland-gesture-hand">👋</span>
+      <span class="dbisland-gesture-trail"></span>
+      <span class="dbisland-gesture-copy">向左滑动</span>
+    </div>
+    <div class="dbisland-loading" id="dbIslandLoading" role="status"><span class="dbisland-spinner" aria-hidden="true"></span>正在搭建悬浮岛…</div>
+    <div class="dbisland-fallback" id="dbIslandFallback" role="status" hidden>3D 场景暂时无法加载，刷新页面或稍后再试。</div>
+
+    <!-- 2027 冠军倒计时 · 悬浮在 3D 田径场上 -->
+    <div class="ah-hero" aria-hidden="true">
+      <div class="ah-hero-scrim"></div>
+      <div class="ah-hero-top">
+        <span class="ah-hero-brand"><i></i>DUOBANG · ATHLETE HUB</span>
+        <span class="ah-hero-season">2027 SEASON</span>
+      </div>
+      <div class="ah-hero-bottom">
+        <p class="ah-hero-kicker">距离 2027 全国独中田径赛还有</p>
+        <div class="ah-hero-count">
+          <strong id="ahCountdownDays">260</strong><span>天</span>
+        </div>
+        <p class="ah-hero-sub">TRACK &amp; FIELD · 八项全能 · 每一练都算数</p>
+      </div>
+    </div>
+  </div>
+  <div class="dbisland-panel">
+    <div class="dbisland-dots" id="dbIslandDots" role="tablist" aria-label="悬浮岛场景">
+      <button type="button" class="dbisland-dot is-active" data-index="0" role="tab" aria-selected="true" aria-label="切换到我家"><span class="dbisland-dot-mark" aria-hidden="true"></span></button>
+      <button type="button" class="dbisland-dot" data-index="1" role="tab" aria-selected="false" aria-label="切换到田径场"><span class="dbisland-dot-mark" aria-hidden="true"></span></button>
+      <button type="button" class="dbisland-dot" data-index="2" role="tab" aria-selected="false" aria-label="切换到修车厂"><span class="dbisland-dot-mark" aria-hidden="true"></span></button>
+      <button type="button" class="dbisland-dot" data-index="3" role="tab" aria-selected="false" aria-label="切换到回收厂"><span class="dbisland-dot-mark" aria-hidden="true"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     2027 田径运动员专属 Hub
+     上半屏 3D 田径场 + 巨大冠军倒计时，下半屏四大核心入口
+     ============================================================ -->
+<section id="athleteHub" class="ah-hub" aria-label="2027 田径运动员专属 Hub">
+  <header class="ah-hub-head">
+    <div class="ah-hub-headcopy">
+      <p class="ah-hub-kicker">DUOBANG · ATHLETE HUB</p>
+      <h2 class="ah-hub-title">2027 冠军主场</h2>
+    </div>
+    <div class="ah-hub-badge" aria-hidden="true">
+      <strong>2027</strong>
+      <span>CHAMPION</span>
+    </div>
+  </header>
+
+  <div class="ah-hub-list">
+    <button type="button" class="ah-row" data-ah-view="calendar" aria-label="打开训练日历">
+      <span class="ah-row-icon" aria-hidden="true">📅</span>
+      <span class="ah-row-title">训练日历</span>
+      <span class="ah-row-meta" id="ahMetaCalendar">开始记录第一天</span>
+      <span class="ah-row-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="ah-row" data-ah-view="gear" aria-label="打开装备军火库">
+      <span class="ah-row-icon" aria-hidden="true">👟</span>
+      <span class="ah-row-title">装备军火库</span>
+      <span class="ah-row-meta" id="ahMetaGear">攒钱进度 0%</span>
+      <span class="ah-row-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="ah-row" data-ah-view="entry" aria-label="打开成绩与目标">
+      <span class="ah-row-icon" aria-hidden="true">🏃</span>
+      <span class="ah-row-title">成绩与目标</span>
+      <span class="ah-row-meta" id="ahMetaEntry">41 项 · 待录入</span>
+      <span class="ah-row-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="ah-row" data-ah-view="poster" aria-label="生成抖音高燃战报">
+      <span class="ah-row-icon" aria-hidden="true">🔥</span>
+      <span class="ah-row-title">抖音高燃战报</span>
+      <span class="ah-row-meta" id="ahMetaPoster">一键生成黑金海报</span>
+      <span class="ah-row-arrow" aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="ah-row ah-row--arcade" data-ah-view="arcade" aria-label="打开街机训练营">
+      <span class="ah-row-icon" aria-hidden="true">🎮</span>
+      <span class="ah-row-title">街机训练营</span>
+      <span class="ah-row-meta" id="ahMetaArcade">100米 · 单机挑战</span>
+      <span class="ah-row-arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <p class="ah-hub-foot"><span class="ah-hub-dot" aria-hidden="true"></span>2027 全国独中田径赛 · 目标日 2027.08.01</p>
+</section>
+
+<!-- 四大功能全屏面板 -->
+<div id="ahOverlay" class="ah-overlay" hidden aria-hidden="true">
+  <div class="ah-overlay-shell" role="dialog" aria-modal="true" aria-labelledby="ahOverlayTitle">
+    <header class="ah-overlay-head">
+      <div class="ah-overlay-titlewrap">
+        <span id="ahOverlayIcon" class="ah-overlay-icon" aria-hidden="true">📅</span>
+        <div>
+          <h2 id="ahOverlayTitle">训练日历</h2>
+          <p id="ahOverlaySub">TRAINING CALENDAR</p>
+        </div>
+      </div>
+      <button type="button" class="ah-icon-btn" id="ahOverlayClose" aria-label="关闭面板">✕</button>
+    </header>
+
+    <div class="ah-overlay-body">
+      <!-- 训练日历 -->
+      <section class="ah-view" data-view="calendar">
+        <div class="ah-cal-toolbar">
+          <button type="button" class="ah-cal-nav" id="ahCalPrev" aria-label="上个月">‹</button>
+          <div class="ah-cal-titlewrap">
+            <strong id="ahCalTitle">2026 年 11 月</strong>
+            <span id="ahCalSummary">本月 0 练</span>
+          </div>
+          <button type="button" class="ah-cal-nav" id="ahCalNext" aria-label="下个月">›</button>
+        </div>
+        <div class="ah-cal-week" aria-hidden="true">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div id="ahCalGrid" class="ah-cal-grid" role="grid" aria-label="训练日历"></div>
+        <div class="ah-cal-legend">
+          <span><i class="ah-dot ah-dot--gold"></i>有训练记录</span>
+          <span><i class="ah-dot ah-dot--red"></i>目标截止日</span>
+          <button type="button" id="ahCalToday">回到今天</button>
+        </div>
+        <p class="ah-view-hint">点击任意日期，记录当天的训练状态或成绩。</p>
+      </section>
+
+      <!-- 装备军火库 -->
+      <section class="ah-view" data-view="gear" hidden>
+        <div class="ah-gear-cols">
+          <div class="ah-gear-col">
+            <h3 class="ah-col-title"><span>已有装备</span><small>ALREADY OWNED</small></h3>
+            <div id="ahGearOwned" class="ah-owned-grid"></div>
+          </div>
+          <div class="ah-gear-col">
+            <h3 class="ah-col-title"><span>目标装备</span><small>SAVING GOALS</small></h3>
+            <div id="ahGearTargets" class="ah-target-list"></div>
+          </div>
+        </div>
+        <p class="ah-view-hint">每点一次「+10%」记录一笔攒钱进度，满 100% 就入手。</p>
+      </section>
+
+      <!-- 成绩与目标：全项目列表 / 项目详情 / 大数字键盘 -->
+      <section class="ah-view" data-view="entry" hidden>
+        <div id="ahScore" class="ah-score">
+          <div class="ah-score-page" data-score-page="list">
+            <div class="ah-score-tabs" role="tablist" aria-label="项目分类">
+              <button type="button" class="ah-score-tab is-active" data-score-tab="track" role="tab" aria-selected="true">
+                <span>径赛</span><small id="ahScoreCountTrack">0</small>
+              </button>
+              <button type="button" class="ah-score-tab" data-score-tab="jump" role="tab" aria-selected="false">
+                <span>跳跃</span><small id="ahScoreCountJump">0</small>
+              </button>
+              <button type="button" class="ah-score-tab" data-score-tab="throw" role="tab" aria-selected="false">
+                <span>投掷</span><small id="ahScoreCountThrow">0</small>
+              </button>
+            </div>
+            <div id="ahScoreList" class="ah-score-list" role="tabpanel" aria-label="田径项目列表"></div>
+          </div>
+
+          <div class="ah-score-page" data-score-page="detail" hidden>
+            <button type="button" id="ahScoreBack" class="ah-score-back">← 全部项目</button>
+            <div class="ah-score-detail-head">
+              <span id="ahScoreDetailIcon" class="ah-score-detail-icon" aria-hidden="true">🏁</span>
+              <div>
+                <h3 id="ahScoreDetailName">100米</h3>
+                <p id="ahScoreDetailEn">100 METRES</p>
+              </div>
+            </div>
+
+            <div class="ah-score-pb-block">
+              <span class="ah-score-label">历史 PB</span>
+              <div class="ah-score-pbline"><strong id="ahScorePb">--</strong><small id="ahScorePbUnit">秒</small></div>
+            </div>
+
+            <div class="ah-score-targetline">
+              <div>
+                <span class="ah-score-label">目标成绩</span>
+                <div class="ah-score-target-value"><strong id="ahScoreTarget">--</strong><small id="ahScoreTargetUnit"></small></div>
+              </div>
+              <span id="ahScoreTargetState" class="ah-score-target-state">未设置</span>
+            </div>
+
+            <div class="ah-score-progressblock">
+              <div class="ah-score-progressmeta">
+                <span id="ahScoreGap">尚未设置目标</span>
+                <b id="ahScorePercent">--</b>
+              </div>
+              <div id="ahScoreProgress" class="ah-score-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="ahScoreProgressFill"></span>
+              </div>
+            </div>
+
+            <div class="ah-score-actions">
+              <button type="button" id="ahScoreAdd" class="ah-btn-gold">➕ 录入新成绩</button>
+              <button type="button" id="ahScoreTargetBtn" class="ah-btn-ghost">🎯 修改目标</button>
+            </div>
+            <p id="ahScoreDetailFlash" class="ah-score-detail-flash" role="status" hidden></p>
+          </div>
+
+          <div class="ah-score-page" data-score-page="keypad" hidden>
+            <button type="button" id="ahScoreKeyBack" class="ah-score-back">← 返回</button>
+            <div class="ah-score-keyhead">
+              <span id="ahScoreKeyIcon" class="ah-score-detail-icon" aria-hidden="true">🏁</span>
+              <div>
+                <h3 id="ahScoreKeyTitle">录入新成绩</h3>
+                <p id="ahScoreKeyEvent">100米</p>
+              </div>
+            </div>
+
+            <div class="ah-score-keyvalue"><strong id="ahScoreKeyValue">0</strong><span id="ahScoreKeyUnit">秒</span></div>
+            <p id="ahScoreKeyHint" class="ah-score-keyhint">当前 PB --</p>
+
+            <div id="ahScoreKeypad" class="ah-keypad ah-score-keypad" aria-label="成绩数字键盘">
+              <button type="button" data-key="1">1</button>
+              <button type="button" data-key="2">2</button>
+              <button type="button" data-key="3">3</button>
+              <button type="button" data-key="4">4</button>
+              <button type="button" data-key="5">5</button>
+              <button type="button" data-key="6">6</button>
+              <button type="button" data-key="7">7</button>
+              <button type="button" data-key="8">8</button>
+              <button type="button" data-key="9">9</button>
+              <button type="button" data-key="." class="ah-key-dot">.</button>
+              <button type="button" data-key="0">0</button>
+              <button type="button" data-key="back" class="ah-key-back" aria-label="退格">⌫</button>
+            </div>
+
+            <div class="ah-score-keyactions">
+              <button type="button" id="ahScoreKeyClear" class="ah-btn-ghost">清空</button>
+              <button type="button" id="ahScoreKeySave" class="ah-btn-gold">确认</button>
+            </div>
+            <p id="ahScoreKeyFlash" class="ah-score-keyflash" role="status" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 抖音高燃战报 -->
+      <section class="ah-view" data-view="poster" hidden>
+        <div class="ah-poster-panel">
+          <div class="ah-poster-mini">
+            <span class="ah-poster-mini-brand">DUOBANG · 2027</span>
+            <h3>距离冠军还有 <b id="ahPosterPanelDays">260</b> 天</h3>
+            <p id="ahPosterPanelPbs">最新 PB：等待录入</p>
+            <p class="ah-poster-mini-quote">“把每一秒，练成冠军的底色。”</p>
+          </div>
+          <div class="ah-poster-actions">
+            <p>黑金电竞风 · 自动带上最新 1-2 个 PB · 720×1280 高清图</p>
+            <button type="button" id="ahPosterGenerate" class="ah-btn-gold ah-btn-lg">🔥 生成抖音战报</button>
+          </div>
+        </div>
+        <p class="ah-view-hint">生成后可直接保存图片，发抖音 / 小红书 / 朋友圈。</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="ahScoreGoldFlash" class="ah-score-goldflash" hidden aria-hidden="true"></div>
+
+<!-- 日历底部记录面板 -->
+<div id="ahDaySheet" class="ah-day-sheet" hidden>
+  <div class="ah-day-mask" data-ah-close-day></div>
+  <div class="ah-day-panel" role="dialog" aria-modal="true" aria-labelledby="ahDayTitle">
+    <div class="ah-day-head">
+      <div>
+        <strong id="ahDayTitle">2026-11-14</strong>
+        <span id="ahDayWeek">周六</span>
+      </div>
+      <button type="button" class="ah-icon-btn" id="ahDayClose" aria-label="关闭记录面板">✕</button>
+    </div>
+
+    <label class="ah-field-label">今天状态</label>
+    <div id="ahDayMoods" class="ah-mood-row">
+      <button type="button" data-mood="🔥">🔥 火热</button>
+      <button type="button" data-mood="🙂">🙂 正常</button>
+      <button type="button" data-mood="😮‍💨">😮‍💨 疲劳</button>
+      <button type="button" data-mood="🤕">🤕 恢复</button>
+    </div>
+
+    <label class="ah-field-label" for="ahDayNote">训练状态 / 感受</label>
+    <textarea id="ahDayNote" maxlength="120" rows="3" placeholder="例如：起跑节奏不错，后程有点紧…"></textarea>
+
+    <label class="ah-field-label">今日成绩（可选）</label>
+    <div class="ah-score-row">
+      <select id="ahDayEvent" aria-label="选择项目"></select>
+      <input id="ahDayValue" type="number" inputmode="decimal" step="0.01" min="0" placeholder="成绩" aria-label="今日成绩">
+      <span id="ahDayUnit">秒</span>
+    </div>
+
+    <label class="ah-check-row"><input type="checkbox" id="ahDayDeadline"> 标记为目标截止日（日历红点）</label>
+
+    <div class="ah-day-actions">
+      <button type="button" id="ahDayDelete" class="ah-btn-danger">清除当天记录</button>
+      <button type="button" id="ahDaySave" class="ah-btn-gold">保存记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 离屏黑金海报模板（html2canvas 截图用） -->
+<div id="ahPoster" class="ah-poster" aria-hidden="true">
+  <div class="ah-poster-bg"></div>
+  <div class="ah-poster-gridlines"></div>
+  <div class="ah-poster-glow ah-poster-glow--a"></div>
+  <div class="ah-poster-glow ah-poster-glow--b"></div>
+  <div class="ah-poster-inner">
+    <header class="ah-poster-top">
+      <div class="ah-poster-logo"><strong>DUOBANG</strong><span>ATHLETE HUB</span></div>
+      <span class="ah-poster-year">2027</span>
+    </header>
+
+    <div class="ah-poster-hero">
+      <p class="ah-poster-eyebrow">全国独中田径赛 · 冠军目标</p>
+      <h2 class="ah-poster-headline">距离冠军<br>还有 <b id="ahPosterDays">260</b> 天</h2>
+      <p class="ah-poster-en">CHAMPIONSHIP COUNTDOWN / TRACK &amp; FIELD</p>
+    </div>
+
+    <div class="ah-poster-pbs">
+      <div class="ah-poster-pb">
+        <span class="ah-poster-pb-no">PB 01</span>
+        <strong id="ahPosterPb1Value">—</strong>
+        <small id="ahPosterPb1Name">等待首次录入</small>
+      </div>
+      <div class="ah-poster-pb">
+        <span class="ah-poster-pb-no">PB 02</span>
+        <strong id="ahPosterPb2Value">—</strong>
+        <small id="ahPosterPb2Name">等待首次录入</small>
+      </div>
+    </div>
+
+    <div class="ah-poster-quote">
+      <span class="ah-poster-quote-mark">“</span>
+      <p>把每一秒，练成冠军的底色。</p>
+      <span class="ah-poster-quote-mark ah-poster-quote-mark--end">”</span>
+    </div>
+
+    <footer class="ah-poster-foot">
+      <span>TRACK &amp; FIELD · 八项全能</span>
+      <span>#2027冠军 #DuoBang</span>
+    </footer>
+  </div>
+</div>
+
+<!-- 战报预览 -->
+<div id="ahPosterPreview" class="ah-preview" hidden>
+  <div class="ah-preview-mask" data-ah-close-preview></div>
+  <div class="ah-preview-panel" role="dialog" aria-modal="true" aria-label="战报预览">
+    <div class="ah-preview-head">
+      <strong>你的 2027 战报</strong>
+      <button type="button" class="ah-icon-btn" id="ahPreviewClose" aria-label="关闭预览">✕</button>
+    </div>
+    <div class="ah-preview-imgwrap"><img id="ahPosterImg" alt="DuoBang 2027 冠军战报"></div>
+    <div class="ah-preview-actions">
+      <button type="button" id="ahPosterSave" class="ah-btn-gold">📥 保存图片</button>
+      <button type="button" id="ahPreviewAgain" class="ah-btn-ghost">🔁 重新生成</button>
+    </div>
+  </div>
+</div>
+
+<div id="ahToast" class="ah-toast" role="status" aria-live="polite" hidden></div>
+
+<!-- dbRecycleModal:start -->
+<div class="db-recycle-modal" id="dbRecycleModal" hidden>
+  <div class="db-recycle-backdrop" data-recycle-close aria-hidden="true"></div>
+  <div class="db-recycle-shell" role="dialog" aria-modal="true" aria-labelledby="dbRecycleTitle" aria-describedby="dbRecycleSub">
+    <div class="db-recycle-homebar">
+      <button type="button" class="dbhl-back db-recycle-home" id="dbRecycleHome" data-recycle-close aria-label="返回悬浮岛">⬅️ 返回悬浮岛</button>
+    </div>
+    <header class="db-recycle-head">
+      <div class="db-recycle-head-copy">
+        <p class="db-recycle-kicker">♻️ DUOBANG · RECYCLE PLANT / 04</p>
+        <h2 id="dbRecycleTitle">回收厂 · 轻量业务台</h2>
+        <p class="db-recycle-sub" id="dbRecycleSub">透明行情、公开行动数据与一键预约回收。只在本机记录订单，方便回收员通过 WhatsApp 联系你。</p>
+      </div>
+      <button type="button" class="db-recycle-close" id="dbRecycleClose" data-recycle-close aria-label="关闭回收厂面板">✕</button>
+    </header>
+
+    <nav class="db-recycle-views" role="tablist" aria-label="回收厂视角">
+      <button type="button" class="db-recycle-view is-active" id="dbRecycleViewCustomer" data-recycle-view="customer" role="tab" aria-selected="true">顾客大厅</button>
+      <button type="button" class="db-recycle-view" id="dbRecycleViewAdmin" data-recycle-view="admin" role="tab" aria-selected="false" aria-controls="dbRecycleAdminView">👨‍💼 管理后台 <span class="db-recycle-view-badge" id="dbRecycleAdminBadge">0</span></button>
+    </nav>
+
+    <nav class="db-recycle-tabs" role="tablist" aria-label="回收厂功能">
+      <button type="button" class="db-recycle-tab is-active" id="dbRecycleTabPrices" data-recycle-tab="prices" role="tab" aria-selected="true" aria-controls="dbRecyclePanePrices">📈 行情参考价</button>
+      <button type="button" class="db-recycle-tab" id="dbRecycleTabData" data-recycle-tab="data" role="tab" aria-selected="false" aria-controls="dbRecyclePaneData">🌍 公开行动数据</button>
+      <button type="button" class="db-recycle-tab" id="dbRecycleTabForm" data-recycle-tab="form" role="tab" aria-selected="false" aria-controls="dbRecyclePaneForm">📝 发起回收 <span class="db-recycle-tab-badge db-recycle-orders-badge" id="dbRecycleOrdersBadge" hidden>0</span></button>
+    </nav>
+
+    <div class="db-recycle-body">
+      <section class="db-recycle-pane is-active" id="dbRecyclePanePrices" data-recycle-pane="prices" role="tabpanel" aria-labelledby="dbRecycleTabPrices">
+        <h3 class="db-recycle-section-title">今日回收参考价 · 马来西亚</h3>
+        <div class="db-recycle-price-list">
+          <article class="db-recycle-price" data-material="copper">
+            <span class="db-recycle-price-icon" aria-hidden="true">🟤</span>
+            <div class="db-recycle-price-copy">
+              <h3>废铜 <em>Copper</em></h3>
+              <p>RM 25 – RM 32 <span>/ kg</span></p>
+            </div>
+            <b>高价值</b>
+          </article>
+          <article class="db-recycle-price" data-material="aluminium">
+            <span class="db-recycle-price-icon" aria-hidden="true">⚪</span>
+            <div class="db-recycle-price-copy">
+              <h3>废铝 <em>Aluminium</em></h3>
+              <p>RM 4 – RM 6 <span>/ kg</span></p>
+            </div>
+            <b>常用</b>
+          </article>
+          <article class="db-recycle-price" data-material="iron">
+            <span class="db-recycle-price-icon" aria-hidden="true">🔩</span>
+            <div class="db-recycle-price-copy">
+              <h3>废铁 <em>Iron</em></h3>
+              <p>RM 0.8 – RM 1.2 <span>/ kg</span></p>
+            </div>
+            <b>按量</b>
+          </article>
+          <article class="db-recycle-price" data-material="cardboard">
+            <span class="db-recycle-price-icon" aria-hidden="true">📦</span>
+            <div class="db-recycle-price-copy">
+              <h3>纸皮 <em>Cardboard</em></h3>
+              <p>RM 0.3 – RM 0.5 <span>/ kg</span></p>
+            </div>
+            <b>轻量</b>
+          </article>
+        </div>
+        <div class="db-recycle-meta">
+          <span>🕒 <strong>今日更新</strong> · 08:00</span>
+          <span>实际价格以现场质量称重为准。</span>
+        </div>
+      </section>
+
+      <section class="db-recycle-pane" id="dbRecyclePaneData" data-recycle-pane="data" role="tabpanel" aria-labelledby="dbRecycleTabData" hidden>
+        <p class="db-recycle-headline">今日共回收 <strong>1.2 吨</strong> <span>|</span> 服务 <strong>15 户</strong>家庭</p>
+        <h3 class="db-recycle-section-title">各品类占比</h3>
+        <div class="db-recycle-chart" aria-label="今日回收品类占比：废铜 52%，废铝 28%，废铁 20%">
+          <div class="db-recycle-bar" data-material="copper">
+            <span>废铜</span>
+            <div><i style="--w: 52%;"></i></div>
+            <b>52%</b>
+          </div>
+          <div class="db-recycle-bar" data-material="aluminium">
+            <span>废铝</span>
+            <div><i style="--w: 28%;"></i></div>
+            <b>28%</b>
+          </div>
+          <div class="db-recycle-bar" data-material="iron">
+            <span>废铁</span>
+            <div><i style="--w: 20%;"></i></div>
+            <b>20%</b>
+          </div>
+        </div>
+        <p class="db-recycle-note">本数据经过聚合脱敏处理，保护客户隐私。仅展示整体趋势，不包含任何个人地址或联系方式。</p>
+      </section>
+
+      <section class="db-recycle-pane" id="dbRecyclePaneForm" data-recycle-pane="form" role="tabpanel" aria-labelledby="dbRecycleTabForm" hidden>
+        <div id="dbRecycleCustomerPane">
+          <h3 class="db-recycle-section-title">预约回收 · 顾客入口</h3>
+          <form id="dbRecycleForm" class="db-recycle-form" novalidate>
+            <div class="db-recycle-fields">
+              <label class="db-recycle-field" for="dbRecycleName">
+                <span class="db-recycle-label">联系人称呼</span>
+                <input id="dbRecycleName" name="name" type="text" autocomplete="name" placeholder="例如：陈先生 / 小美" maxlength="40" required>
+              </label>
+              <label class="db-recycle-field" for="dbRecyclePhone">
+                <span class="db-recycle-label">WhatsApp 号码</span>
+                <input id="dbRecyclePhone" name="phone" type="tel" autocomplete="tel" placeholder="例如：+60 12-345 6789" maxlength="30" required>
+              </label>
+              <label class="db-recycle-field" for="dbRecycleCategory">
+                <span class="db-recycle-label">回收品类</span>
+                <select id="dbRecycleCategory" name="category" required>
+                  <option value="">请选择品类</option>
+                  <option value="copper">废铜 / Copper</option>
+                  <option value="aluminium">废铝 / Aluminium</option>
+                  <option value="iron">废铁 / Iron</option>
+                  <option value="cardboard">纸皮 / Cardboard</option>
+                  <option value="mixed">混合废品 / Mixed</option>
+                </select>
+              </label>
+              <label class="db-recycle-field" for="dbRecycleWeight">
+                <span class="db-recycle-label">预估重量 <em>kg</em></span>
+                <input id="dbRecycleWeight" name="weight" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="例如：25" required>
+              </label>
+              <label class="db-recycle-field db-recycle-field--wide" for="dbRecycleArea">
+                <span class="db-recycle-label">地址区域</span>
+                <input id="dbRecycleArea" name="area" type="text" autocomplete="address-level2" placeholder="例如：吉隆坡 · Cheras / 雪兰莪 · Puchong" maxlength="80" required>
+              </label>
+              <label class="db-recycle-field db-recycle-field--wide db-recycle-upload" for="dbRecyclePhoto">
+                <span class="db-recycle-label">上传照片 <em>UI 占位</em></span>
+                <span class="db-recycle-upload-box">
+                  <span>📷 点击选择照片</span>
+                  <small>仅用于占位展示，不会实际上传服务器</small>
+                  <em id="dbRecyclePhotoName">未选择文件</em>
+                </span>
+                <input id="dbRecyclePhoto" name="photo" type="file" accept="image/*" hidden>
+              </label>
+            </div>
+            <p class="db-recycle-error" id="dbRecycleError" role="alert" hidden></p>
+            <button type="submit" class="db-recycle-submit">提交需求 <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="db-recycle-success" id="dbRecycleSuccess" role="status" hidden>✅ 提交成功！我们的回收员会尽快通过 WhatsApp 联系您。</div>
+          <p class="db-recycle-note">提交后会保存在本机浏览器（localStorage），方便你在「厂方后台」查看；不会自动上传到公网。</p>
+        </div>
+
+        <div id="dbRecycleFactoryPane" hidden>
+          <div class="db-recycle-factory-head">
+            <div>
+              <h3>♻️ 本机回收订单</h3>
+              <p>从顾客表单提交的订单会实时出现在这里。按本机时间倒序排列。</p>
+            </div>
+            <button type="button" class="db-recycle-refresh" id="dbRecycleRefresh">刷新列表</button>
+          </div>
+          <div class="db-recycle-orders" id="dbRecycleOrders"></div>
+          <p class="db-recycle-note">数据仅保存在当前浏览器的 localStorage 中，不会同步到其他设备。</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="db-recycle-admin" id="dbRecycleAdminView" aria-label="订单管理后台" hidden>
+      <div class="db-recycle-admin-head">
+        <div>
+          <p class="db-recycle-kicker">FACTORY · ORDER DESK</p>
+          <h3>👨‍💼 订单管理后台</h3>
+          <p>查看顾客提交的回收订单，并将状态推进到上门、称重与结算。数据只保存在当前浏览器。</p>
+        </div>
+        <button type="button" class="db-recycle-refresh" id="dbRecycleAdminRefresh">刷新订单</button>
+      </div>
+
+      <div class="db-recycle-admin-stats">
+        <article class="db-recycle-admin-stat">
+          <span>今日待处理订单</span>
+          <strong id="dbRecycleAdminPending">0</strong>
+          <small>单</small>
+        </article>
+        <article class="db-recycle-admin-stat">
+          <span>本月预估收益</span>
+          <strong id="dbRecycleAdminRevenue">RM 0</strong>
+          <small>按品类均价估算</small>
+        </article>
+      </div>
+
+      <div class="db-recycle-admin-empty" id="dbRecycleAdminEmpty" hidden>
+        暂无新订单
+        <small>顾客在大厅提交需求后，订单会自动出现在这里。</small>
+      </div>
+      <div class="db-recycle-admin-list" id="dbRecycleAdminList"></div>
+
+      <p class="db-recycle-note">状态变更会立即写入本机 localStorage；数据不会同步到其他设备。</p>
+    </section>
+
+  </div>
+</div>
+<!-- dbRecycleModal:end -->
+<!-- 旧版「点击建筑 → 全屏身份/应用面板」已移除：主页改为上半 3D + 下半常驻 Grab 列表 -->
+
+
+
+  <header class="home-hero">
+    <p class="home-eyebrow" data-i18n="homeEyebrow">DUOBANG · CREATOR HALL</p>
+    <h2 class="home-title" data-i18n="homeTitle">DuoBang 创造者大厅</h2>
+    <p class="home-subtitle" data-i18n="homeSubtitle">兴趣 · 爱好 · 工作与学习 · 个人目标</p>
+    <div class="home-hero-actions">
+      <button type="button" class="home-share-btn" onclick="openShareModal()" data-i18n="shareBtn">🚀 分享我的硬核空间</button>
+      <button type="button" class="home-share-btn home-share-btn--creator" onclick="requireAuth(function(){ openCreatorModal(); })" data-i18n="creatorBtn">🧩 创造模式 · 生成同步码</button>
+      <span class="home-badge"><i></i><span data-i18n="homeBadge">4 个维度 · 8 个入口 · 本地数据</span></span>
+    </div>
+  </header>
+
+  <div class="home-grid">
+    <section class="home-card home-card--interest" aria-labelledby="homeInterestTitle">
+      <div class="home-card-head">
+        <span class="home-card-icon" aria-hidden="true">🎮</span>
+        <div>
+          <h3 class="home-card-title" id="homeInterestTitle" data-i18n="interestTitle">兴趣</h3>
+          <p class="home-card-desc" data-i18n="interestDesc">Community · Map</p>
+        </div>
+      </div>
+      <div class="home-links">
+        <button type="button" class="home-link" onclick="showTab('community')"><span class="home-link-emoji" aria-hidden="true">💬</span><span data-i18n="communityLink">社区交流</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="home-link" onclick="showTab('map')"><span class="home-link-emoji" aria-hidden="true">🗺️</span><span data-i18n="mapLink">地图探索</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="home-card home-card--hobby" aria-labelledby="homeHobbyTitle">
+      <div class="home-card-head">
+        <span class="home-card-icon" aria-hidden="true">🏎️</span>
+        <div>
+          <h3 class="home-card-title" id="homeHobbyTitle" data-i18n="hobbyTitle">爱好</h3>
+          <p class="home-card-desc" data-i18n="hobbyDesc">Racing · Athletics</p>
+        </div>
+      </div>
+      <div class="home-links">
+        <button type="button" class="home-link" onclick="showTab('game')"><span class="home-link-emoji" aria-hidden="true">🏁</span><span data-i18n="gameLink">赛车游戏</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="home-link" onclick="goFeature('study', '#trackCard')"><span class="home-link-emoji" aria-hidden="true">🏃</span><span data-i18n="trackLink">田径 PB</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="home-card home-card--work" aria-labelledby="homeWorkTitle">
+      <div class="home-card-head">
+        <span class="home-card-icon" aria-hidden="true">🔧</span>
+        <div>
+          <h3 class="home-card-title" id="homeWorkTitle" data-i18n="workTitle">工作与学习</h3>
+          <p class="home-card-desc" data-i18n="workDesc">Records · Circuit</p>
+        </div>
+      </div>
+      <div class="home-links">
+        <button type="button" class="home-link" onclick="requireAuth(function(){ showTab('tech'); })"><span class="home-link-emoji" aria-hidden="true">🗂️</span><span data-i18n="recordsLink">维修档案</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="home-link" onclick="goFeature('study', '#circuitSandbox')"><span class="home-link-emoji" aria-hidden="true">⚡</span><span data-i18n="circuitLink">电路实验室</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="home-card home-card--goal" aria-labelledby="homeGoalTitle">
+      <div class="home-card-head">
+        <span class="home-card-icon" aria-hidden="true">🎯</span>
+        <div>
+          <h3 class="home-card-title" id="homeGoalTitle" data-i18n="goalTitle">个人目标</h3>
+          <p class="home-card-desc" data-i18n="goalDesc">Time · Canvas</p>
+        </div>
+      </div>
+      <div class="home-links">
+        <button type="button" class="home-link" onclick="openSiteInfo()"><span class="home-link-emoji" aria-hidden="true">⏱️</span><span data-i18n="timeLink">时间记录</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="home-link" onclick="openNotes()"><span class="home-link-emoji" aria-hidden="true">🎨</span><span data-i18n="notesLink">个人画板</span><span class="home-link-arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </div>
+
+  <p class="home-footer" data-i18n="homeFooter">点击任意入口即可进入对应功能 · 分享链接可让朋友看到你的同款本地数据</p>
+
+  <!-- 0.4 我的应用 · 桌面图标（UGC 全屏运行入口） -->
+  <section class="myapps" id="myAppsSection" aria-labelledby="myAppsTitle">
+    <div class="myapps-head">
+      <h3 class="myapps-title" id="myAppsTitle" data-i18n="myAppsTitle">🧩 我的应用</h3>
+      <span class="myapps-count" id="myAppsCount">0 个应用</span>
+    </div>
+    <div class="myapps-grid" id="myAppsGrid"></div>
+    <p class="myapps-empty" id="myAppsEmpty" data-i18n="myAppsEmpty">还没有自定义应用 —— 点「创造模式」写一个，保存后会出现在这里，点图标即可全屏运行。</p>
+  </section>
+
+  <!-- 桌面端：自定义布局渲染容器（布局模式=自定义时显示） -->
+  <div id="customLayoutRoot"></div>
+
+  <!-- 手机端：抖音式全屏滑动引擎（上下切分类 · 左右切功能），内容由脚本数据驱动渲染 -->
+  <div id="mobileSlider" aria-label="移动端分类滑动">
+    <div class="ms-track" id="msTrack"></div>
+    <div class="ms-dots" id="msDots"></div>
+    <div class="ms-hint">↕ 上下切换分类 · ↔ 左右切换功能</div>
+    <button type="button" class="ms-fab" id="msFabCreate" aria-label="创造模式" title="创造模式">＋</button>
+  </div>
+</div>
+
+<!-- UGC 全屏桌面（沉浸运行，左上角返回） -->
+<div id="ugcDesktop" aria-hidden="true">
+  <button type="button" class="ugc-desktop-back" id="ugcDesktopBack" onclick="closeUgcDesktop()" data-i18n="ugcBack">← 返回桌面</button>
+  <span class="ugc-desktop-title" id="ugcDesktopTitle"></span>
+  <iframe id="ugcDesktopFrame" sandbox="allow-scripts allow-popups allow-modals" title="自定义应用全屏运行"></iframe>
+</div>
+
+<!-- 数据管理：备份 / 恢复 -->
+<div id="dataManagerModal" class="modal" onclick="if (event.target === this) closeDataManager()">
+  <div class="modal-content">
+    <h3 class="data-manager-title">⚙️ 数据管理</h3>
+    <p class="data-manager-desc">备份当前账号的全部本地数据（自定义应用、赛车记录、配置、经验与打卡等），或从备份文件一键恢复。</p>
+    <div class="data-manager-actions">
+      <button type="button" id="exportDataBtn" onclick="exportAllData()">📤 导出所有数据</button>
+      <button type="button" id="importDataBtn" onclick="triggerImportData()">📥 导入数据</button>
+      <input type="file" id="importDataInput" accept=".json,application/json" hidden onchange="handleImportFile(event)">
+    </div>
+    <p class="data-manager-status" id="dataManagerStatus" role="status" aria-live="polite"></p>
+    <p class="data-manager-note">导出文件包含所有以 <code>duobang_</code> 开头的本地数据，只会保存在你的电脑上，不会上传到任何服务器。导入会覆盖本机现有数据，请先导出备份。</p>
+    <button type="button" class="data-manager-close" onclick="closeDataManager()">关闭</button>
+  </div>
+</div>
+
+<!-- 导入确认 -->
+<div id="importConfirmModal" class="modal" onclick="if (event.target === this) closeImportConfirm()">
+  <div class="modal-content">
+    <h3 class="data-manager-title">⚠️ 确认导入</h3>
+    <p class="import-confirm-text">导入将覆盖当前所有数据，确定吗？</p>
+    <p class="import-confirm-detail" id="importConfirmDetail"></p>
+    <div class="import-confirm-actions">
+      <button type="button" onclick="closeImportConfirm()">取消</button>
+      <button type="button" class="import-confirm-ok" id="importConfirmBtn" onclick="confirmImportData()">确定导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 0.5 我的程序 · 作品库 -->
+<div id="libraryTab" class="tab" lang="zh-CN">
+  <header class="home-hero">
+    <p class="home-eyebrow">DUOBANG · LIBRARY</p>
+    <h2 class="home-title">我的程序 · 作品库</h2>
+    <p class="home-subtitle">保存在这台设备上的所有配置方案</p>
+    <div class="home-hero-actions">
+      <button type="button" class="home-share-btn home-share-btn--creator" onclick="requireAuth(function(){ openCreatorModal(); })">🧩 打开创造模式</button>
+      <span class="home-badge"><i></i><span id="libraryCount">0 个作品</span></span>
+    </div>
+  </header>
+
+  <div id="libraryGrid" class="library-grid" aria-live="polite"></div>
+  <p id="libraryStatus" class="share-status" role="status" aria-live="polite"></p>
+
+  <p class="home-footer">作品只存在本机浏览器（localStorage）· 通过同步链接收到的他人配置要先点「保存到我的作品库」才会出现在这里</p>
+</div>
+
+<!-- 0.55 应用广场 · Discover（发布 / 试玩 / 克隆） -->
+<div id="discoverTab" class="tab" lang="zh-CN">
+  <header class="home-hero">
+    <p class="home-eyebrow">DUOBANG · DISCOVER</p>
+    <h2 class="home-title">🌐 应用广场 —— 发现大家的神奇脑洞</h2>
+    <p class="home-subtitle">把好玩的自定义应用发布到广场，或者一键克隆别人的作品到你的程序库</p>
+    <div class="home-hero-actions">
+      <button type="button" class="plaza-cta" onclick="requireAuth(function(){ showTab('library'); })">📁 去我的程序发布</button>
+      <span class="home-badge"><i></i><span id="plazaCount">0 个作品</span></span>
+    </div>
+  </header>
+
+  <div id="plazaGrid" class="plaza-grid" aria-live="polite"></div>
+  <p id="plazaStatus" class="share-status" role="status" aria-live="polite"></p>
+
+  <p class="home-footer">广场作品保存在本机浏览器（localStorage）· 发布与克隆都需要登录 · 运行在沙盒 iframe 中，不会读取本页数据</p>
+</div>
+
+<!-- 0.56 克隆到我的程序：重命名输入框 -->
+<div id="forkNameModal" class="modal" onclick="if (event.target === this) closeForkNameModal()">
+  <div class="modal-content" style="max-width: 430px;">
+    <h3 style="margin: 0 0 10px;">🍴 克隆到我的程序</h3>
+    <p class="import-confirm-detail" id="forkNameDesc" style="margin: 0 0 14px;"></p>
+    <label for="forkNameInput" style="display: block; font-size: 13px; color: var(--muted-color); margin-bottom: 6px;">应用名称</label>
+    <input type="text" id="forkNameInput" maxlength="40" placeholder="给新应用起个名字" style="width: 100%; box-sizing: border-box;" onkeydown="if (event.key === 'Enter') { event.preventDefault(); confirmForkPlazaApp(); }">
+    <p id="forkNameStatus" class="share-status" role="status" aria-live="polite"></p>
+    <div class="import-confirm-actions">
+      <button type="button" onclick="closeForkNameModal()">取消</button>
+      <button type="button" class="import-confirm-ok" id="forkNameConfirmBtn" onclick="confirmForkPlazaApp()">确认克隆</button>
+    </div>
+  </div>
+</div>
+
+<!-- 0.6 我的仪表盘 · 硬核战绩 -->
+<div id="dashboardTab" class="tab" lang="zh-CN">
+  <header class="dash-hero">
+    <p class="dash-eyebrow">DUOBANG · DASHBOARD</p>
+    <h2 class="dash-welcome" id="dashWelcome">欢迎回来，访客</h2>
+    <p class="dash-sub">把赛车、修车、田径和创作，都算进你的硬核战绩</p>
+  </header>
+
+  <section class="dash-checkin-panel" aria-labelledby="dashCheckinTitle">
+    <div class="dash-checkin-copy">
+      <h3 class="dash-checkin-title" id="dashCheckinTitle">📅 每日打卡</h3>
+      <p class="dash-checkin-hint" id="dashCheckinHint" role="status" aria-live="polite">今天还没打卡，打卡可得 +10 经验</p>
+    </div>
+    <button type="button" class="dash-checkin-btn" id="dashCheckinBtn" onclick="dashCheckIn()">每日打卡 +10 XP</button>
+  </section>
+
+  <section class="dash-grid" aria-label="数据矩阵">
+    <article class="dash-stat" style="--dash-accent: #ef4444;">
+      <span class="dash-stat-icon" aria-hidden="true">🏎️</span>
+      <p class="dash-stat-label">最快圈速</p>
+      <p class="dash-stat-value" id="dashBestLap">—</p>
+      <p class="dash-stat-hint" id="dashBestLapHint">还没有圈速记录</p>
+    </article>
+    <article class="dash-stat" style="--dash-accent: #22c55e;">
+      <span class="dash-stat-icon" aria-hidden="true">🔧</span>
+      <p class="dash-stat-label">维修车辆</p>
+      <p class="dash-stat-value" id="dashRecords">0 辆</p>
+      <p class="dash-stat-hint" id="dashRecordsHint">还没有维修记录</p>
+    </article>
+    <article class="dash-stat" style="--dash-accent: #f59e0b;">
+      <span class="dash-stat-icon" aria-hidden="true">⚡</span>
+      <p class="dash-stat-label">步数 / 发电量</p>
+      <p class="dash-stat-value" id="dashSteps">0 步</p>
+      <p class="dash-stat-hint" id="dashEnergy">发电量 0.0 kWh</p>
+    </article>
+    <article class="dash-stat" style="--dash-accent: #8b5cf6;">
+      <span class="dash-stat-icon" aria-hidden="true">✏️</span>
+      <p class="dash-stat-label">创作模块</p>
+      <p class="dash-stat-value" id="dashUgc">0 个</p>
+      <p class="dash-stat-hint" id="dashUgcHint">还没有自定义模块</p>
+    </article>
+  </section>
+
+        <section class="dash-athletics" id="dashAthletics" aria-labelledby="dashAthTitle">
+        <div class="dash-ath-head">
+          <div>
+            <p class="dash-ath-kicker">TRACK &amp; FIELD · PERSONAL BESTS</p>
+            <h2 class="dash-ath-title" id="dashAthTitle">🏃 田径最高记录</h2>
+          </div>
+          <span class="dash-ath-count" id="dashAthCount">0 / 3 已记录</span>
+        </div>
+        <div class="dash-ath-grid">
+          <article class="dash-ath-card" data-ath="100m">
+            <div class="dash-ath-icon" aria-hidden="true">🏁</div>
+            <div class="dash-ath-body">
+              <div class="dash-ath-name">100 米短跑</div>
+              <div class="dash-ath-value is-empty" id="dashAth100m">暂无记录，去竞技场挑战吧！</div>
+              <div class="dash-ath-sub">PB · 秒</div>
+            </div>
+          </article>
+          <article class="dash-ath-card" data-ath="longjump">
+            <div class="dash-ath-icon" aria-hidden="true">🏖️</div>
+            <div class="dash-ath-body">
+              <div class="dash-ath-name">跳远</div>
+              <div class="dash-ath-value is-empty" id="dashAthLongjump">暂无记录，去竞技场挑战吧！</div>
+              <div class="dash-ath-sub">PB · 米</div>
+            </div>
+          </article>
+          <article class="dash-ath-card" data-ath="hammer">
+            <div class="dash-ath-icon" aria-hidden="true">🔨</div>
+            <div class="dash-ath-body">
+              <div class="dash-ath-name">链球</div>
+              <div class="dash-ath-value is-empty" id="dashAthHammer">暂无记录，去竞技场挑战吧！</div>
+              <div class="dash-ath-sub">PB · 米</div>
+            </div>
+          </article>
+        </div>
+        <div class="dash-ath-foot">
+          <span>成绩来自双环竞技场 · 打破记录后自动同步</span>
+          <button class="dash-ath-cta" id="dashGoArena" type="button">去竞技场挑战 →</button>
+        </div>
+      </section>
+
+    <section class="dash-achievements" aria-labelledby="dashAchTitle">
+    <div class="dash-ach-head">
+      <h3 class="dash-ach-title" id="dashAchTitle">🏅 我的成就</h3>
+      <span class="dash-ach-count" id="dashAchCount">0 / 5 已解锁</span>
+    </div>
+    <div class="dash-ach-grid">
+      <article class="dash-badge">
+        <span class="dash-badge-icon" aria-hidden="true">🏁</span>
+        <div>
+          <h4 class="dash-badge-name">第一圈破纪录</h4>
+          <p class="dash-badge-desc">刷新个人最快圈速</p>
+        </div>
+        <span class="dash-badge-lock">未解锁</span>
+      </article>
+      <article class="dash-badge">
+        <span class="dash-badge-icon" aria-hidden="true">💡</span>
+        <div>
+          <h4 class="dash-badge-name">点亮第一盏灯</h4>
+          <p class="dash-badge-desc">在电路实验室接通第一个回路</p>
+        </div>
+        <span class="dash-badge-lock">未解锁</span>
+      </article>
+      <article class="dash-badge">
+        <span class="dash-badge-icon" aria-hidden="true">🔧</span>
+        <div>
+          <h4 class="dash-badge-name">老司机保养</h4>
+          <p class="dash-badge-desc">累计登记 5 次维修档案</p>
+        </div>
+        <span class="dash-badge-lock">未解锁</span>
+      </article>
+      <article class="dash-badge">
+        <span class="dash-badge-icon" aria-hidden="true">🏃</span>
+        <div>
+          <h4 class="dash-badge-name">田径 PB 突破</h4>
+          <p class="dash-badge-desc">任一田径项目刷新个人最好成绩</p>
+        </div>
+        <span class="dash-badge-lock">未解锁</span>
+      </article>
+      <article class="dash-badge">
+        <span class="dash-badge-icon" aria-hidden="true">🔥</span>
+        <div>
+          <h4 class="dash-badge-name">七日连续打卡</h4>
+          <p class="dash-badge-desc">连续 7 天打开 DuoBang</p>
+        </div>
+        <span class="dash-badge-lock">未解锁</span>
+      </article>
+    </div>
+  </section>
+
+  <p class="dash-footer">数据全部来自本机 localStorage · 不联网、不上传</p>
+</div>
+
+<!-- 分享码弹窗（创造者大厅） -->
+<div id="shareModal" class="modal" onclick="if (event.target === this) closeShareModal()">
+  <div class="modal-content share-modal-content" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="share-modal-head">
+      <div>
+        <h2 id="shareModalTitle" style="margin:0 0 4px; color: var(--primary-color);">🚀 分享我的硬核空间</h2>
+        <p class="share-modal-desc">下面的链接已打包你的本地数据（维修记录、最佳圈速、田径 PB、个人画板等）。发给朋友打开，即可看到一模一样的内容。</p>
+      </div>
+      <button type="button" class="small" onclick="closeShareModal()" aria-label="关闭分享">✕</button>
+    </div>
+    <input type="text" id="shareLinkText" readonly aria-label="分享链接">
+    <div class="share-modal-actions">
+      <button type="button" class="primary" onclick="copyShareLink()">📋 复制链接</button>
+      <button type="button" class="small" onclick="closeShareModal()">关闭</button>
+    </div>
+    <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- 创造模式弹窗：轻量 Web IDE（代码高亮 + 左右分屏实时预览 + 本地文件导入） -->
+<div id="creatorModal" class="modal" onclick="if (event.target === this) closeCreatorModal()">
+  <div class="modal-content ide-modal" role="dialog" aria-modal="true" aria-labelledby="creatorModalTitle">
+    <div class="ide-titlebar">
+      <div id="creatorModalTitle" class="ide-title">🧩 创造模式 · Web IDE <span class="ide-chip">HTML / JS</span></div>
+      <div class="ide-titlebar-right">
+        <span id="ideDirty" class="ide-dirty" hidden>● 未保存</span>
+        <button type="button" class="ide-close" onclick="closeCreatorModal()" aria-label="关闭创造模式">✕</button>
+      </div>
+    </div>
+
+    <div class="ide-toolbar">
+      <label class="ide-template" for="ideTemplateSelect"><span data-i18n="ideTemplateLabel">💡 载入模板</span>
+        <select id="ideTemplateSelect" aria-label="载入模板" onchange="onIdeTemplateChange(this.value)">
+          <option value="" data-i18n="ideTemplatePh">选择模板…</option>
+          <option value="stopwatch">⏱️ 极简秒表</option>
+          <option value="food">🎲 今天吃什么</option>
+          <option value="calculator">🧮 简易计算器</option>
+        </select>
+      </label>
+      <input type="text" id="ugcNameInput" placeholder="应用名称，例如：我的秒表" data-i18n-placeholder="ideNamePh" aria-label="自定义应用名称" autocomplete="off">
+      <button type="button" class="ide-btn" onclick="triggerIdeImport()" data-i18n="ideImport">📂 导入文件</button>
+      <input type="file" id="ideFileInput" accept=".html,.js,.css,.txt" style="display:none" onchange="handleIdeFileImport(event)">
+      <button type="button" class="ide-btn ide-btn--media" onclick="triggerMediaPick('image')" title="上传图片并插入 &lt;img&gt; 标签" data-i18n="ideInsertImage">🖼️ 插入图片</button>
+      <button type="button" class="ide-btn ide-btn--media" onclick="triggerMediaPick('audio')" title="上传音频并插入 &lt;audio&gt; 标签" data-i18n="ideInsertAudio">🎵 插入音频</button>
+      <input type="file" id="ideImageInput" accept="image/*" style="display:none" onchange="handleMediaPick(event, 'image')">
+      <input type="file" id="ideAudioInput" accept="audio/*" style="display:none" onchange="handleMediaPick(event, 'audio')">
+      <button type="button" class="ide-btn ide-btn--primary" onclick="saveUgcApp()" data-i18n="ideSaveApp">💾 保存应用</button>
+      <button type="button" class="ide-btn" onclick="resetUgcEditor()" data-i18n="ideClear">↺ 清空</button>
+      <p id="ugcStatus" class="ide-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="ide-main">
+      <section class="ide-pane ide-editor-pane" aria-label="代码编辑区">
+        <div class="ide-pane-head"><span class="ide-file">index.html</span><span>HTML / JS · 自动高亮</span></div>
+        <div class="ide-editor-wrap">
+          <textarea id="code-editor" spellcheck="false" aria-label="自定义应用代码" placeholder="在这里写 HTML / JS …" data-i18n-placeholder="ideEditorPh"></textarea>
+        </div>
+      </section>
+      <div class="ide-splitter" aria-hidden="true"></div>
+      <section class="ide-pane ide-preview-pane" aria-label="实时预览区">
+        <div class="ide-pane-head"><span class="ide-file"><span data-i18n="idePreview">实时预览</span></span><button type="button" class="ide-mini-btn" onclick="updateUgcPreview()" title="重新载入预览" data-i18n="ideRefresh">↻ 刷新</button></div>
+        <iframe id="preview-iframe" sandbox="allow-scripts allow-popups allow-modals" title="自定义应用预览"></iframe>
+      </section>
+    </div>
+
+    <details class="ide-config">
+      <summary>⚙️ 应用配置 · JSON（原有功能，点击展开）</summary>
+      <div class="ide-config-body">
+        <p class="creator-hint">编辑 JSON：<code>title</code> 网页标题、<code>themeColor</code> 主题色、<code>maxSpeed</code> 赛车最高时速（km/h）、<code>activeModule</code> 打开后自动跳转的模块。保存后立即生效，点「生成手机同步码」可把同一套配置带到手机或无痕窗口。</p>
+        <p class="creator-hint">可用模块: home / booking / community / study / tech / news / map / game</p>
+        <div class="creator-templates">
+          <button type="button" class="small" onclick="loadCreatorTemplate('racing')">🏎️ 加载赛车模板</button>
+          <button type="button" class="small" onclick="loadCreatorTemplate('circuit')">⚡ 加载电路模板</button>
+        </div>
+        <input type="text" id="creatorNameInput" placeholder="作品名称，例如：绿光版极速赛车" aria-label="作品名称" autocomplete="off">
+        <textarea id="creatorConfigInput" rows="8" spellcheck="false" aria-label="配置 JSON"></textarea>
+        <div class="creator-actions">
+          <button type="button" class="primary" onclick="saveCreatorConfig()">💾 保存配置</button>
+          <button type="button" class="small" onclick="generateConfigLink()">📱 生成手机同步码</button>
+          <button type="button" class="small" onclick="resetCreatorConfig()">↺ 恢复默认</button>
+        </div>
+        <input type="text" id="creatorLinkText" readonly aria-label="手机同步链接" placeholder="点上面的按钮生成同步链接…">
+        <div class="creator-actions">
+          <button type="button" class="primary" onclick="copyCreatorLink()">📋 复制链接</button>
+        </div>
+        <p id="creatorStatus" class="share-status" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- 自定义应用全屏运行 / 朋友分享查看 -->
+<div id="ugcViewerModal" class="modal" style="z-index: 100200;" onclick="if (event.target === this) closeUgcViewer(true)">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="ugcViewerTitle" style="max-width: min(1080px, 96vw); width: 100%; height: 88vh; display: flex; flex-direction: column; gap: 10px; overflow: hidden;">
+    <div class="share-modal-head">
+      <div>
+        <h2 id="ugcViewerTitle" style="margin: 0 0 4px; color: var(--primary-color);">▶️ 自定义应用</h2>
+        <p id="ugcViewerHint" class="share-modal-desc" style="margin: 0;">在沙盒 iframe 中运行（sandbox="allow-scripts allow-popups allow-modals"），不会影响本页面</p>
+      </div>
+      <button type="button" class="small" onclick="closeUgcViewer(true)" aria-label="关闭应用">✕</button>
+    </div>
+    <iframe id="ugcViewerFrame" sandbox="allow-scripts allow-popups allow-modals" title="自定义应用运行窗口" style="flex: 1 1 auto; width: 100%; min-height: 240px; border: 1px solid var(--border-color); border-radius: 12px; background: #fff;"></iframe>
+    <div class="creator-actions" style="justify-content: flex-end; margin-top: 0;">
+      <button type="button" class="primary" id="ugcViewerSaveBtn" onclick="saveSharedUgc()" style="display: none; width: auto; margin: 0; padding: 10px 18px;">💾 保存到我的程序库</button>
+      <button type="button" class="small" onclick="closeUgcViewer(true)">关闭</button>
+    </div>
+    <p id="ugcViewerStatus" class="share-status" role="status" aria-live="polite" style="min-height: 0; margin: 0;"></p>
+  </div>
+</div>
+
+<!-- 自定义应用分享链接 -->
+<div id="ugcShareModal" class="modal" onclick="if (event.target === this) closeUgcShare()">
+  <div class="modal-content share-modal-content" role="dialog" aria-modal="true" aria-labelledby="ugcShareTitle">
+    <div class="share-modal-head">
+      <div>
+        <h2 id="ugcShareTitle" style="margin: 0 0 4px; color: var(--primary-color);">🔗 分享自定义应用</h2>
+        <p class="share-modal-desc">下面的链接已经把应用代码打包成 Base64，朋友打开即可直接运行（不需要登录，也不会改动他们的程序库）。</p>
+      </div>
+      <button type="button" class="small" onclick="closeUgcShare()" aria-label="关闭分享">✕</button>
+    </div>
+    <input type="text" id="ugcShareLinkText" readonly aria-label="应用分享链接" style="font-family: Consolas, Menlo, monospace; font-size: 12px; word-break: break-all; user-select: all;">
+    <div class="share-modal-actions">
+      <button type="button" class="primary" id="ugcCopyLinkBtn" onclick="copyUgcShareLink()">📋 复制链接</button>
+      <button type="button" class="small" onclick="closeUgcShare()">关闭</button>
+    </div>
+    <p id="ugcShareStatus" class="share-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- 1. 维修预约 -->
+<div id="bookingTab" class="tab">
+   <div class="card" style="padding: 0; overflow: hidden; background: var(--card-bg); margin-bottom: 16px; border: 1px solid var(--border-color); position: relative;">
+    <div id="guide-bubble" data-i18n="carHint">👆 Tap the red dots</div>
+    <div id="car-container">
+      <img id="car-image" src="car.png" alt="Toyota Camry" onerror="this.src='https://via.placeholder.com/600x300/fff/333?text=Car+Image+Not+Found'">
+    </div>
+    <button class="hotspot" style="top: 65%; left: 35%;" onclick="openTireModal('tireFL')" title="Front Left"></button>
+    <button class="hotspot" style="top: 65%; right: 35%;" onclick="openTireModal('tireRR')" title="Rear Right"></button>
+    <button class="hotspot" style="top: 70%; left: 28%;" onclick="openTireModal('tireRL')" title="Rear Left"></button>
+    <button class="hotspot" style="top: 70%; right: 28%;" onclick="openTireModal('tireFR')" title="Front Right"></button>
+  </div>
+
+  <div class="card">
+    <h2 style="color:var(--primary-color);" data-i18n="bookingTitle">🔍 Describe the problem</h2>
+    <p class="muted" data-i18n="bookingDesc">Select symptoms to generate a report.</p>
+    <div id="cartList" class="cart-container" style="display:none;">
+      <h3 data-i18n="cartTitle">📋 Your Diagnosis List</h3>
+      <div id="cartItems"></div>
+    </div>
+    <div class="divider">
+      <label for="car_plate" data-i18n="carPlate">Car Plate</label>
+      <input type="text" id="car_plate" placeholder="W 1234 A">
+      <label for="phone" data-i18n="phone">Phone Number</label>
+      <input type="tel" id="phone" placeholder="0123456789">
+    </div>
+    <button class="primary" onclick="generateReport()" data-i18n="generateReportBtn">📄 Generate PDF Report</button>
+  </div>
+</div>
+
+<!-- 2. 社区 -->
+<div id="communityTab" class="tab">
+  <div id="authBox" class="card">
+    <h2 data-i18n="communityTitle">👋 Join Community</h2>
+    <p class="muted" data-i18n="communityDesc">Share experiences and help each other.</p>
+    <input type="text" id="username" data-i18n-placeholder="usernamePh" placeholder="Username">
+    <input type="password" id="password" data-i18n-placeholder="passwordPh" placeholder="Password">
+    <button class="primary" onclick="login()" data-i18n="loginBtn">Login</button>
+    <button class="small" style="width:100%; margin-top:8px;" onclick="register()" data-i18n="registerBtn">Register</button>
+    <p id="authMsg" class="auth-msg"></p>
+  </div>
+  <div id="communityBox" style="display:none;">
+    <div class="card">
+      <p><span data-i18n="welcomeBack">Welcome back, </span><strong id="currentUser"></strong>
+        <button class="small" onclick="logout()" data-i18n="logoutBtn">Logout</button>
+      </p>
+      <textarea id="postContent" rows="3" data-i18n-placeholder="postPh" placeholder="Share..."></textarea>
+      <button class="primary" onclick="requireAuth(function(){ createPost(); })" data-i18n="publishBtn">Publish</button>
+    </div>
+    <div id="feed"></div>
+  </div>
+</div>
+
+<!-- 3. 学习 -->
+<div id="studyTab" class="tab">
+  <div class="card">
+    <h2 data-i18n="studyTitle">📚 SPM Revision</h2>
+    <div class="card" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);" data-i18n="car3DTitle">🚗 3D Car Structure</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px;" data-i18n="car3DDesc">Drag to rotate, scroll to zoom.</p>
+      <div class="model-select-row">
+        <select id="modelSelect" onchange="switchCarModel(this.value)">
+          <option value="ovium" data-i18n="modelOvium">Default Model (@ovium/models)</option>
+          <option value="khronos" data-i18n="modelKhronos">Open Source GLB: Khronos ToyCar</option>
+        </select>
+      </div>
+      <div id="3d-car-container" style="width: 100%; height: 400px; border-radius: 10px; background: #000; overflow: hidden;"></div>
+    </div>
+
+<!-- ===== CIRCUIT SANDBOX HTML (start) ===== -->
+    <div class="card" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);">⚡ 基础电路沙盒</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px; margin-bottom: 12px;">2D 俯视电路实验 · 欧姆定律 V = I × R · 拖动元件并点击接线柱连线，实时观察电压与电流</p>
+      <div id="circuitSandbox">
+        <div class="cs-topbar">
+          <div class="cs-meter" title="当前电源电动势">
+            <span class="cs-meter-label">当前电压</span>
+            <span class="cs-meter-value"><span id="csVoltageValue">0.00</span><span class="cs-unit">V</span></span>
+          </div>
+          <div class="cs-meter cs-meter--amp" title="干路总电流">
+            <span class="cs-meter-label">总电流</span>
+            <span class="cs-meter-value"><span id="csCurrentValue">0.00</span><span class="cs-unit">A</span></span>
+          </div>
+          <div class="cs-meter cs-meter--power" title="灯泡消耗的总功率">
+            <span class="cs-meter-label">负载功率</span>
+            <span class="cs-meter-value"><span id="csPowerValue">0.0</span><span class="cs-unit">W</span></span>
+          </div>
+          <div class="cs-status" id="csStatus" data-state="idle">空载 · 从左侧拖入元件</div>
+          <button type="button" class="cs-clear-btn" id="csClear">🗑️ 清空画布</button>
+        </div>
+
+        <div class="cs-body">
+          <aside class="cs-palette">
+            <div class="cs-palette-title">元件库</div>
+            <div class="cs-palette-list" id="csPalette">
+              <div class="cs-palette-item" draggable="true" data-kind="battery12" role="button" tabindex="0">
+                <span class="cs-palette-icon">🔋</span>
+                <span class="cs-palette-text"><b>12V 汽车电瓶</b><small>直流电源 · 12V</small></span>
+              </div>
+              <div class="cs-palette-item" draggable="true" data-kind="socket220" role="button" tabindex="0">
+                <span class="cs-palette-icon">🔌</span>
+                <span class="cs-palette-text"><b>220V 家用插座</b><small>市电 · 高压危险</small></span>
+              </div>
+              <div class="cs-palette-item" draggable="true" data-kind="bulb12" role="button" tabindex="0">
+                <span class="cs-palette-icon">💡</span>
+                <span class="cs-palette-text"><b>12V 灯泡</b><small>额定 12V · 5 Ω</small></span>
+              </div>
+              <div class="cs-palette-item" draggable="true" data-kind="wire" role="button" tabindex="0">
+                <span class="cs-palette-icon">🧵</span>
+                <span class="cs-palette-text"><b>导线</b><small>0 Ω 直通</small></span>
+              </div>
+              <div class="cs-palette-item" draggable="true" data-kind="switch" role="button" tabindex="0">
+                <span class="cs-palette-icon">🎚️</span>
+                <span class="cs-palette-text"><b>开关</b><small>控制通路 / 断路</small></span>
+              </div>
+            </div>
+            <p class="cs-palette-tip">拖到画布，或单击直接添加</p>
+          </aside>
+
+          <div class="cs-stage-wrap">
+            <div class="cs-stage" id="csStage">
+              <svg class="cs-wires" id="csWires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"></svg>
+              <div class="cs-parts" id="csParts"></div>
+              <div class="cs-empty" id="csEmpty">
+                <span class="cs-empty-icon">🧲</span>
+                <span>把元件拖到这里开始搭建电路</span>
+              </div>
+              <div class="cs-toast" id="csToast" role="status" aria-live="polite"></div>
+            </div>
+            <div class="cs-legend">
+              <span><i class="cs-legend-dot cs-legend-dot--pos"></i>正极接线柱</span>
+              <span><i class="cs-legend-dot cs-legend-dot--neg"></i>负极接线柱</span>
+              <span><i class="cs-legend-dot cs-legend-dot--flow"></i>通电导线</span>
+              <span class="cs-legend-tip">双击导线可删除 · 右键元件可移除 · 双击烧毁灯泡可更换</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+<!-- ===== CIRCUIT SANDBOX HTML (end) ===== -->
+<!-- ===== POWER LAB CARD (start) ===== -->
+    <div class="card" id="power-lab-card" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);">⚡ 电路与发电 · 双视图电力闯关</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px; margin-bottom: 12px;">左侧 3D 实体接线 · 右侧 2D 电路原理图实时联动 · 欧姆定律 V = I × R · 目标：点亮 12V / 0.5A 灯泡</p>
+      <div id="powerLab" class="pl-lab">
+
+        <div class="pl-hud">
+          <div class="pl-hud-head">
+            <span class="pl-hud-title">🔋 实时仪表盘</span>
+            <span class="pl-hud-goal" id="plGoalState" data-state="idle">等待接线</span>
+          </div>
+          <div class="pl-meters">
+            <div class="pl-meter pl-meter--v">
+              <span class="pl-meter-label">当前电压</span>
+              <span class="pl-meter-num"><b id="plVoltage">0.0</b><em>V</em></span>
+            </div>
+            <div class="pl-meter pl-meter--a">
+              <span class="pl-meter-label">当前电流</span>
+              <span class="pl-meter-num"><b id="plCurrent">0.00</b><em>A</em></span>
+            </div>
+            <div class="pl-meter pl-meter--target">
+              <span class="pl-meter-label">目标</span>
+              <span class="pl-meter-target">💡 点亮 12V · 0.5A 灯泡</span>
+              <span class="pl-meter-sub">|V − 12| &lt; 0.5V 且 |I − 0.5| &lt; 0.05A</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pl-split">
+          <section class="pl-pane">
+            <header class="pl-pane-head">
+              <span class="pl-pane-title">🧱 3D 实体接线</span>
+              <span class="pl-chips">
+                <span class="pl-chip" id="plChipL" data-on="0" title="火线 L 接线状态">L</span>
+                <span class="pl-chip" id="plChipN" data-on="0" title="零线 N 接线状态">N</span>
+              </span>
+            </header>
+            <div id="lab-3d" class="pl-view pl-view--3d" aria-label="3D 实体接线视图">
+              <div class="pl-3d-loading" id="pl3dLoading">🧊 正在加载 3D 场景…</div>
+              <div class="pl-3d-badge" id="pl3dGen">☀️ 太阳能发电机 · 0.0V</div>
+              <div class="pl-3d-hint" id="pl3dHint">拖动旋转 · 缩放 · 拖拽线头至 L / N 接线柱</div>
+            </div>
+          </section>
+          <section class="pl-pane">
+            <header class="pl-pane-head">
+              <span class="pl-pane-title">📐 2D 电路原理图</span>
+              <span class="pl-formula">V = I × R</span>
+            </header>
+            <div id="lab-2d" class="pl-view pl-view--2d" aria-label="2D 电路原理图">
+              <canvas id="plCanvas"></canvas>
+              <div class="pl-2d-note" id="pl2dNote" data-state="open">⚠️ 电路断开</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="pl-controls">
+          <div class="pl-ctrl-grid">
+            <div class="pl-field">
+              <label class="pl-label" for="plGen">发电方式</label>
+              <select id="plGen" class="pl-select">
+                <option value="solar">☀️ 太阳能</option>
+                <option value="wind">🌬️ 风力</option>
+                <option value="hydro">💧 水力</option>
+              </select>
+            </div>
+            <div class="pl-field pl-field--env">
+              <div class="pl-env-top">
+                <label class="pl-label" for="plEnv" id="plEnvLabel">光照强度</label>
+                <output class="pl-env-out" id="plEnvOut">0%</output>
+              </div>
+              <input type="range" id="plEnv" class="pl-range" min="0" max="100" step="1" value="0">
+              <div class="pl-env-scale"><span>0%</span><span class="pl-env-target">🎯 目标区 96%–100%</span><span>100%</span></div>
+            </div>
+          </div>
+          <div class="pl-actions">
+            <button type="button" class="pl-btn pl-btn--test" id="plTest">⚡ 通电测试</button>
+            <button type="button" class="pl-btn pl-btn--reset" id="plReset">🔄 重置实验</button>
+            <button type="button" class="pl-btn pl-btn--overload" id="plOverload" title="模拟 220V 市电直接接入，观察过载烧毁">💥 220V 过载演示</button>
+            <span class="pl-readout" id="plReadout">R = 24Ω · I = V / R</span>
+          </div>
+        </div>
+
+        <div class="pl-toast" id="plToast" role="status" aria-live="polite"></div>
+
+        <div class="pl-result" id="plResult" hidden>
+          <div class="pl-result-card" role="dialog" aria-modal="true" aria-labelledby="plResultTitle">
+            <div class="pl-result-icon" id="plResultIcon">🏆</div>
+            <h4 class="pl-result-title" id="plResultTitle">闯关成功</h4>
+            <p class="pl-result-desc" id="plResultDesc"></p>
+            <div class="pl-result-math" id="plResultMath"></div>
+            <div class="pl-result-actions">
+              <button type="button" class="pl-btn pl-btn--test" id="plResultOk">继续挑战</button>
+              <button type="button" class="pl-btn pl-btn--reset" id="plResultReset">🔄 重置实验</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+<!-- ===== POWER LAB CARD (end) ===== -->
+
+    <!-- ===== CAR REPAIR WORKBENCH CARD (start) ===== -->
+    <div class="card" id="carRepairWorkbench" style="box-shadow:none;background:var(--bg-color);border:1px solid var(--border-color);margin-bottom:20px;padding:10px;">
+      <h3 id="crwTitle" style="margin-top:10px;padding-left:10px;color:var(--primary-color);">🔧 汽车维修工作台</h3>
+      <p class="muted" style="padding-left:10px;font-size:13px;margin-bottom:12px;">2D 俯视汽修小游戏 · 万用表诊断 → 更换零件 / 扳手紧固 → 点火测试 · 订单计时挑战</p>
+      <div id="crwRoot" class="crw" data-state="idle" data-tool="meter">
+        <div class="crw-topbar">
+          <div class="crw-order">
+            <span class="crw-order-avatar" id="crwAvatar">A</span>
+            <div class="crw-order-text">
+              <div class="crw-order-line"><b id="crwCustomer">顾客 A</b><span class="crw-order-car" id="crwCarName">2016 Perodua Myvi</span></div>
+              <p class="crw-symptom" id="crwSymptom">发动机无法启动，仪表盘灯光昏暗</p>
+            </div>
+          </div>
+          <div class="crw-timer" id="crwTimerWrap" title="订单剩余时间">
+            <span class="crw-timer-icon" id="crwTimerIcon">⏱️</span>
+            <span class="crw-timer-num" id="crwTimer">--:--</span>
+            <span class="crw-timer-bar"><i id="crwTimerBar"></i></span>
+          </div>
+          <div class="crw-stats">
+            <span class="crw-stat" title="本单报酬">💰 <b id="crwReward">$50</b></span>
+            <span class="crw-stat" title="钱包余额">💵 <b id="crwWallet">$0</b></span>
+            <span class="crw-stat" title="信誉值">⭐ <b id="crwTrust">100</b></span>
+          </div>
+          <button type="button" class="crw-reset" id="crwReset" title="清空钱包、信誉与本轮进度">↺</button>
+        </div>
+
+        <div class="crw-progress">
+          <span class="crw-progress-label">今日订单</span>
+          <div class="crw-dots" id="crwDots"></div>
+          <span class="crw-progress-text" id="crwRoundText">第 1 单 / 共 5 单</span>
+        </div>
+
+        <div class="crw-main">
+          <aside class="crw-tools" aria-label="工具箱">
+            <div class="crw-tools-title">🧰 工具箱</div>
+            <button type="button" class="crw-tool is-active" id="crwToolMeter" data-tool="meter" aria-pressed="true">
+              <span class="crw-tool-icon">📏</span>
+              <span class="crw-tool-name">万用表</span>
+              <span class="crw-tool-key">1</span>
+            </button>
+            <button type="button" class="crw-tool" id="crwToolWrench" data-tool="wrench" aria-pressed="false">
+              <span class="crw-tool-icon">🔧</span>
+              <span class="crw-tool-name">扳手</span>
+              <span class="crw-tool-key">2</span>
+            </button>
+            <button type="button" class="crw-tool" id="crwToolSpare" data-tool="spare" aria-pressed="false" draggable="false">
+              <span class="crw-tool-icon">🔌</span>
+              <span class="crw-tool-name">备用零件</span>
+              <span class="crw-tool-key">3</span>
+              <span class="crw-tool-badge" id="crwSpareCount">×3</span>
+            </button>
+            <p class="crw-tools-tip">拖拽「备用零件」到部件上完成更换，或先选工具再点部件。</p>
+          </aside>
+
+          <div class="crw-stage" id="crwStage">
+            <canvas id="crwCanvas" aria-hidden="true"></canvas>
+            <div class="crw-bay-label">引擎舱 · 引擎盖已打开</div>
+            <div class="crw-parts" id="crwParts"></div>
+            <div class="crw-hint" id="crwHint">先点「接单开工」，再用万用表逐一点击部件诊断</div>
+            <div class="crw-flash" id="crwFlash" aria-hidden="true"></div>
+            <div class="crw-result" id="crwResult" hidden>
+              <div class="crw-result-card" role="dialog" aria-modal="true" aria-labelledby="crwResultTitle">
+                <div class="crw-result-icon" id="crwResultIcon">✅</div>
+                <h4 class="crw-result-title" id="crwResultTitle">维修成功！</h4>
+                <p class="crw-result-desc" id="crwResultDesc"></p>
+                <div class="crw-result-stats" id="crwResultStats"></div>
+                <button type="button" class="crw-btn crw-btn--primary" id="crwResultNext">下一位顾客 →</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="crw-info" aria-label="诊断与维修记录">
+            <div class="crw-meter" id="crwMeterPanel">
+              <div class="crw-meter-head">
+                <span>📏 万用表读数</span>
+                <span class="crw-meter-mode" id="crwMeterMode">待检测</span>
+              </div>
+              <div class="crw-meter-value" id="crwMeterValue">--</div>
+              <div class="crw-meter-status" id="crwMeterStatus">选择一个部件开始检测</div>
+              <div class="crw-meter-hint" id="crwMeterHint">提示：正常蓄电池电压约 12.6V；启动马达线圈约 0.4Ω</div>
+            </div>
+            <div class="crw-check">
+              <div class="crw-check-title">✅ 维修流程</div>
+              <ul class="crw-check-list">
+                <li id="crwStepDiag" data-n="1"><i>1</i><span>诊断故障部件</span></li>
+                <li id="crwStepFix" data-n="2"><i>2</i><span>修复 / 更换零件</span></li>
+                <li id="crwStepTest" data-n="3"><i>3</i><span>点火启动测试</span></li>
+              </ul>
+            </div>
+            <div class="crw-log-wrap">
+              <div class="crw-log-title">🧾 车间记录</div>
+              <ul class="crw-log" id="crwLog"></ul>
+            </div>
+          </aside>
+        </div>
+
+        <div class="crw-footer">
+          <div class="crw-status" id="crwStatus" role="status" aria-live="polite">点击「接单开工」开始计时</div>
+          <div class="crw-actions">
+            <button type="button" class="crw-btn crw-btn--ghost" id="crwAccept">📋 接单开工</button>
+            <button type="button" class="crw-btn crw-btn--primary" id="crwTest" disabled>🔑 启动测试</button>
+          </div>
+        </div>
+        <div class="crw-toast" id="crwToast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+<!-- ===== CAR REPAIR WORKBENCH CARD (end) ===== -->
+
+
+
+
+    <div class="card" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);">🔧 Perodua Axia V8 引擎数字孪生</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px; margin-bottom: 12px;">V8 引擎 · 工业数字孪生 · 拖动旋转 · 悬停高亮 · 点击零件拆解</p>
+      
+      <div id="engine-container" data-engine-state="loading">
+        <div id="engine-explode-hint">👆 点击零件查看拆解</div>
+        <button id="engine-reset-btn" type="button" aria-label="一键复位所有拆解零件">🔄 一键复位</button>
+        <aside class="engine-menu" aria-label="引擎系统菜单">
+          <div class="engine-menu-title">SYSTEMS // V8</div>
+          <button class="engine-menu-item active" type="button">机械结构</button>
+          <button class="engine-menu-item" type="button">润滑系统</button>
+          <button class="engine-menu-item" type="button">冷却系统</button>
+          <button class="engine-menu-item" type="button">进气系统</button>
+          <button class="engine-menu-item" type="button">排气系统</button>
+          <button class="engine-menu-item" type="button">电气系统</button>
+        </aside>
+        <aside class="engine-dash" aria-label="引擎实时数据仪表盘">
+          <div class="engine-dash-head"><span class="engine-live-dot"></span> LIVE TELEMETRY</div>
+          <div class="engine-metric"><span>RPM</span><strong id="engine-rpm">800</strong><small>r/min</small></div>
+          <div class="engine-meter"><i style="width: 42%;"></i></div>
+          <div class="engine-metric"><span>水温</span><strong id="engine-water">90</strong><small>°C</small></div>
+          <div class="engine-meter"><i style="width: 58%;"></i></div>
+          <div class="engine-metric"><span>油压</span><strong id="engine-oil">4.2</strong><small>bar</small></div>
+          <div class="engine-meter"><i style="width: 71%;"></i></div>
+          <div class="engine-metric"><span>增压</span><strong id="engine-boost">0.0</strong><small>bar</small></div>
+          <div class="engine-meter"><i style="width: 12%;"></i></div>
+        </aside>
+        <div id="engine-label-layer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden;"></div>
+        <div class="engine-bottom" id="engine-bottom-bar">
+          <span class="engine-status-dot"></span>
+          <span id="engine-model-status">INITIALIZING DIGITAL TWIN…</span>
+          <span>· DRAG TO ORBIT</span>
+          <span>· SCROLL TO ZOOM</span>
+        </div>
+        <div id="engine-loading" class="engine-overlay">
+          <div class="engine-loader-ring"></div>
+          <div class="engine-load-title">V8 DIGITAL TWIN</div>
+          <div class="engine-load-sub" id="engine-load-text">正在加载 engine.glb · 0%</div>
+          <div class="engine-load-track"><i id="engine-load-bar"></i></div>
+          <div class="engine-load-hint">首次加载约 71 MB 模型，请稍候…</div>
+        </div>
+        <div id="engine-error" class="engine-overlay" style="display:none;">
+          <div class="engine-error-icon">⚠️</div>
+          <div class="engine-load-title">MODEL OFFLINE</div>
+          <div id="engine-error-msg" class="engine-error-msg"></div>
+          <button id="engine-retry-btn" type="button">重新加载模型</button>
+        </div>
+      </div>
+      <p class="engine-credit">3D 模型：V8 Engine · CC-BY-4.0 · Tahminayeasminmony / Sketchfab</p>
+    </div>
+    <div class="card" id="chassis-card" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);">🛞 汽车底盘与悬挂原理</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px;">车身 · 车架纵梁横梁 · 四轮独立悬挂 · 拖动旋转视角，切换故障观察底盘动态</p>
+      
+      <div id="chassis-container" style="width:100%; height:350px; background:#222; border-radius:10px; position:relative;"></div>
+      <div class="chassis-state-bar" role="group" aria-label="底盘行驶与故障模拟">
+        <button class="chassis-btn active" type="button" data-state="normal" aria-pressed="true">🟢 正常行驶</button>
+        <button class="chassis-btn" type="button" data-state="flat-tire" aria-pressed="false">💥 左前轮爆胎</button>
+        <button class="chassis-btn" type="button" data-state="bad-shock" aria-pressed="false">🌊 减震器损坏</button>
+        <button class="chassis-btn" type="button" data-state="steer-broken" aria-pressed="false">⚠️ 转向拉杆断裂</button>
+      </div>
+      <div id="chassis-status" role="status" aria-live="polite">正常行驶 · 四轮抓地，悬挂轻微压缩回弹</div>
+    </div>
+    <div class="card" id="ukPlugCard" style="box-shadow: none; background: var(--bg-color); border: 1px solid var(--border-color); margin-bottom: 20px; padding: 10px;">
+      <h3 style="margin-top: 10px; padding-left: 10px; color: var(--primary-color);">🔌 英标插头与接线原理</h3>
+      <p class="muted" style="padding-left: 10px; font-size: 13px; margin-bottom: 12px;">BS 1363 三脚插头 · 接线闯关 + 电工胶布绝缘 + 黄铜端子库 · 空白处拖拽 360° 旋转</p>
+      
+      <div class="uk-plug-stage">
+        <aside class="uk-plug-menu" aria-label="插头学习模式菜单">
+          <div class="uk-plug-menu-title">STUDY MODE</div>
+          <button type="button" class="uk-plug-mode is-active">🎯 闯关模式</button>
+          <button type="button" class="uk-plug-mode">🛠️ 自由沙盒</button>
+          <div class="uk-plug-menu-sep"></div>
+          <div class="uk-plug-menu-title">WIRING // BS 1363</div>
+          <div class="uk-plug-key"><i style="background:#8B4513;"></i><span>L 火线 · 棕色</span></div>
+          <div class="uk-plug-key"><i style="background:#0000FF;"></i><span>N 零线 · 蓝色</span></div>
+          <div class="uk-plug-key"><i style="background:linear-gradient(90deg,#008000 50%,#f2dc4a 50%);"></i><span>E 地线 · 黄绿</span></div>
+          <div class="uk-plug-key"><i style="background:#FFD700;"></i><span>黄铜端子</span></div>
+          <div class="uk-plug-spec">BS 1363<br>230V ~ 50Hz · 13A<br>三个插脚 · 三根导线</div>
+        </aside>
+        <div class="uk-plug-main">
+          <div id="plug-container" style="width:100%; height:400px; background:#111; border-radius:10px; position:relative;">
+            <div id="plug-hint" style="position:absolute; left:12px; top:12px; z-index:5; padding:6px 10px; border-radius:6px; border:1px solid rgba(0,229,255,0.22); background:rgba(3,10,14,0.72); color:#8fd8ff; font-size:12px; line-height:1.3; pointer-events:none; user-select:none;">👆 拖拽旋转，点击零件查看说明</div>
+            <div id="plug-label" style="display:none; position:absolute; background:rgba(0,0,0,0.8); color:#fff; border:1px solid #e63946; padding:5px 10px; border-radius:5px; pointer-events:none; z-index:6; font-size:12px; line-height:1.45; max-width:calc(100% - 24px); white-space:normal;"></div>
+            <div id="plug-task" class="uk-plug-task" aria-live="polite">
+              <div id="plug-task-main" class="uk-plug-task-main">任务：将棕色火线接入 L 极</div>
+              <div id="plug-task-sub" class="uk-plug-task-sub">已完成 0/3 · 拖拽电线端子到对应插脚</div>
+            </div>
+            <div id="plug-toolbar" class="uk-plug-toolbar">
+              <button type="button" id="plug-reset" class="uk-plug-tool">🔄 重置线材</button>
+              <button type="button" id="plug-tape" class="uk-plug-tool is-tape">🎗️ 电工胶布</button>
+              <button type="button" id="plug-power" class="uk-plug-tool is-power">⚡ 通电测试</button>
+            </div>
+            <div id="plug-terminal-lib" class="uk-plug-lib" aria-label="黄铜端子库">
+              <div class="uk-plug-lib-head"><span>端子库 BRASS</span><button type="button" id="plug-lib-back" class="uk-plug-lib-back">返回</button></div>
+              <button type="button" class="uk-plug-lib-item" data-key="ring">🔌 圆环端子</button>
+              <button type="button" class="uk-plug-lib-item" data-key="spade">🔪 插片端子</button>
+              <button type="button" class="uk-plug-lib-item" data-key="nut">🧢 压线帽</button>
+              <button type="button" class="uk-plug-lib-item" data-key="butt">⚡ 裸铜压接端子</button>
+            </div>
+            <div id="plug-term-desc" class="uk-plug-term-desc" aria-live="polite"></div>
+            <div id="plug-flash" class="uk-plug-flash" aria-hidden="true"></div>
+          </div>
+          <div class="uk-plug-legend">
+            <span><i style="background:#8B4513;"></i>棕色 L</span>
+            <span><i style="background:#0000FF;"></i>蓝色 N</span>
+            <span><i style="background:linear-gradient(90deg,#008000 50%,#f2dc4a 50%);"></i>黄绿 E</span>
+            <span><i style="background:#FFD700;"></i>黄铜端子</span>
+            <span class="uk-plug-legend-tip">悬停发光 · 点击固定说明标签</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p><span data-i18n="daysLeftPrefix">Days left:</span> <strong id="spmCountdown" style="color:var(--primary-color); font-size:20px;">--</strong> <span data-i18n="daysLeftSuffix">days</span></p>
+    <div class="skm-card">
+      <h3 style="margin-top:0; color:var(--primary-color);" data-i18n="skmTitle">🛠️ SKM Automotive Exam</h3>
+      <p class="muted" style="margin-bottom: 5px;" data-i18n="skmDesc">Malaysian Skills Certificate (Level 2/3)</p>
+      <ul style="margin: 0; padding-left: 20px; font-size: 14px; color:var(--text-color);">
+        <li data-i18n="skmL1">Level 2: Engine & Chassis</li>
+        <li data-i18n="skmL2">Level 3: Diagnostic & Overhaul</li>
+      </ul>
+      <p style="margin-top: 10px; font-weight: bold;"><span data-i18n="skmCountdownPrefix">Days left for SKM:</span> <strong style="color:var(--primary-color);">60</strong></p>
+    </div>
+    <div class="divider">
+      <h3 data-i18n="dailyTitle">🎯 Daily Question</h3>
+      <p id="dailyQuestion" style="font-weight:600; margin-bottom:14px;" data-i18n="loading">Loading...</p>
+      <div id="dailyOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <p id="dailyFeedback" style="margin-top:12px; font-weight:600;"></p>
+      <button class="small" style="margin-top:12px; width:100%;" onclick="loadDailyQuestion()" data-i18n="changeBtn">🔄 Change</button>
+    </div>
+    <div class="divider">
+      <h3 data-i18n="practiceTitle">📝 Practice</h3>
+      <p class="muted" data-i18n="practiceDesc">Random questions to test your basics.</p>
+      <button class="primary" onclick="startQuiz()" data-i18n="startPractice">Start Practice</button>
+      <div id="quizArea" style="margin-top:16px;"></div>
+    </div>
+    <div class="card" id="trackCard">
+      <h3 data-i18n="trackTitle" style="margin-top:0;">🏟️ 我的田径 PB</h3>
+      <p class="track-tip track-tip--icons" aria-hidden="true"><span>👆</span><span>🏁</span><span>🦘</span><span>🥎</span></p>
+
+      <div id="trackAlbum">
+        <div class="track-mon" data-event="javelin" role="button" tabindex="0" aria-label="标枪 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🏹</span>
+            <span class="track-mon-name">标枪</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="标枪成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="标枪成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="shotput" role="button" tabindex="0" aria-label="铅球 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🥎</span>
+            <span class="track-mon-name">铅球</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="铅球成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="铅球成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="discus" role="button" tabindex="0" aria-label="铁饼 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🥏</span>
+            <span class="track-mon-name">铁饼</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="铁饼成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="铁饼成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="hammer" role="button" tabindex="0" aria-label="链球 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🔗</span>
+            <span class="track-mon-name">链球</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="链球成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="链球成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="highjump" role="button" tabindex="0" aria-label="跳高 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🧗</span>
+            <span class="track-mon-name">跳高</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="跳高成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="跳高成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="longjump" role="button" tabindex="0" aria-label="跳远 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🏃</span>
+            <span class="track-mon-name">跳远</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="跳远成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="跳远成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="triplejump" role="button" tabindex="0" aria-label="三级跳 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🦘</span>
+            <span class="track-mon-name">三级跳</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="三级跳成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="三级跳成绩">
+            </div>
+          </div>
+        </div>
+        <div class="track-mon" data-event="hurdles" role="button" tabindex="0" aria-label="跨栏 PB 与动画">
+          <div class="track-mon-left">
+            <span class="track-mon-icon" aria-hidden="true">🚧</span>
+            <span class="track-mon-name">跨栏</span>
+          </div>
+          <div class="track-mon-right">
+            <div class="track-mon-pb-line"><span class="track-mon-pb-label">PB</span><span class="track-mon-pb" data-role="pb">暂无记录</span></div>
+            <div class="track-mon-controls">
+              <input type="range" data-role="slider" aria-label="跨栏成绩滑块">
+              <input type="number" data-role="input" inputmode="decimal" aria-label="跨栏成绩">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="trackModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(10,16,24,.78); align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+        <div style="width:min(900px, 96vw); background:var(--card-bg); color:var(--text-color); border-radius:14px; padding:16px; box-sizing:border-box;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <h3 id="trackModalTitle">🏹 标枪</h3>
+            <button id="trackModalClose" type="button" style="border:1px solid var(--border-color); background:transparent; color:var(--text-color); border-radius:8px; padding:6px 14px; cursor:pointer; font-weight:700;">✕ 关闭</button>
+          </div>
+          <div id="trackStage" style="width:100%; height:min(400px, 45vh); background:#4DC3F8; border-radius:10px; overflow:hidden; position:relative;">
+            <canvas id="trackCanvas" style="width:100%; height:100%; display:block;"></canvas>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+            <span style="font-size:13px; opacity:.65;">队服</span>
+            <button type="button" data-shirt="#E23B2E" title="红色" style="width:26px; height:26px; padding:0; border-radius:50%; border:3px solid #fff; background:#E23B2E; box-shadow:0 0 0 2px #20242B; cursor:pointer;"></button>
+            <button type="button" data-shirt="#2F6FE4" title="蓝色" style="width:26px; height:26px; padding:0; border-radius:50%; border:3px solid #fff; background:#2F6FE4; box-shadow:0 0 0 1px #D8DEE6; cursor:pointer;"></button>
+            <button type="button" data-shirt="#2FA84F" title="绿色" style="width:26px; height:26px; padding:0; border-radius:50%; border:3px solid #fff; background:#2FA84F; box-shadow:0 0 0 1px #D8DEE6; cursor:pointer;"></button>
+            <input type="range" id="pbSlider" min="0" max="100" value="50" step="1">
+            <span id="pbValue" style="font-weight:700; font-variant-numeric:tabular-nums; min-width:132px; text-align:right;">PB 50.0 m</span>
+          </div>
+          <p class="track-modal-tip">拖动滑块调整成绩；关闭后自动保存到本机。</p>
+        </div>
+      </div>
+
+      <div id="dbTrack2Root" class="dbtrk">
+        <div class="dbtrk-head">
+          <div>
+            <div class="dbtrk-kicker">DUOBANG ATHLETICS · 2D TRACK LAB</div>
+            <h3 class="dbtrk-title">🏟️ 田径训练场</h3>
+            <p class="dbtrk-sub dbtrk-iconline" aria-label="跑道、跳跃、投掷"><span aria-hidden="true">🏁</span><span aria-hidden="true">🦘</span><span aria-hidden="true">🥎</span></p>
+          </div>
+          <div class="dbtrk-head-badge"><span class="dbtrk-dot"></span><span class="dbtrk-badge-ico" aria-hidden="true">⚡</span></div>
+        </div>
+
+        <div class="dbtrk-map-shell">
+          <canvas id="dbtrkMap" tabindex="0" role="img" aria-label="2D 田径场俯视图：红色跑道、跳远沙池、投掷圈。点击区域进入比赛。"></canvas>
+          <div id="dbtrkMapTip" class="dbtrk-map-tip" aria-hidden="true"></div>
+          <div class="dbtrk-map-legend" aria-hidden="true"><span>🏁</span><span>🦘</span><span>🥎</span></div>
+        </div>
+
+        <div class="dbtrk-zone-list" role="group" aria-label="选择田径项目">
+          <button class="dbtrk-zone" type="button" data-dbtrk-zone="sprint">
+            <span class="dbtrk-zone-ico" aria-hidden="true">🏁</span>
+            <span class="dbtrk-zone-main"><strong>径赛跑道</strong><small>100米 · 110米栏</small></span>
+            <span class="dbtrk-zone-pb" id="dbtrkZonePB-sprint">暂无 PB</span>
+            <span class="dbtrk-zone-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="dbtrk-zone" type="button" data-dbtrk-zone="jump">
+            <span class="dbtrk-zone-ico" aria-hidden="true">🏃</span>
+            <span class="dbtrk-zone-main"><strong>跳跃沙池</strong><small>跳远 · 三级跳</small></span>
+            <span class="dbtrk-zone-pb" id="dbtrkZonePB-jump">暂无 PB</span>
+            <span class="dbtrk-zone-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="dbtrk-zone" type="button" data-dbtrk-zone="throw">
+            <span class="dbtrk-zone-ico" aria-hidden="true">🥎</span>
+            <span class="dbtrk-zone-main"><strong>投掷圈</strong><small>铅球 · 链球</small></span>
+            <span class="dbtrk-zone-pb" id="dbtrkZonePB-throw">暂无 PB</span>
+            <span class="dbtrk-zone-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="dbtrk-foot" aria-hidden="true"><span class="dbtrk-bounce-arrow">👇</span></div>
+      </div>
+
+      <div id="dbtrkModal" class="dbtrk-modal" data-family="sprint" data-mode="challenge" aria-hidden="true">
+        <div class="dbtrk-dialog" role="dialog" aria-modal="true" aria-labelledby="dbtrkTitle">
+          <header class="dbtrk-modal-head">
+            <div>
+              <div class="dbtrk-kicker">SIDE VIEW · PHYSICS LAB</div>
+              <h3 id="dbtrkTitle">🏁 径赛跑道 · 100米</h3>
+            </div>
+            <div class="dbtrk-head-actions">
+              <span id="dbtrkPBTop">暂无 PB</span>
+              <button id="dbtrkClose" type="button" aria-label="关闭比赛窗口">✕</button>
+            </div>
+          </header>
+
+          <div class="dbtrk-toolbar">
+            <div id="dbtrkVariantChips" class="dbtrk-chips" role="group" aria-label="选择项目"></div>
+            <div class="dbtrk-tabs" role="tablist" aria-label="比赛模式">
+              <button class="dbtrk-tab is-active" type="button" role="tab" aria-selected="true" data-dbtrk-mode="challenge">🏃 挑战模式</button>
+              <button class="dbtrk-tab" type="button" role="tab" aria-selected="false" data-dbtrk-mode="replay">🎬 记录回放</button>
+            </div>
+          </div>
+
+          <div class="dbtrk-main">
+            <div class="dbtrk-stage-wrap">
+              <canvas id="dbtrkStage" aria-label="侧视图比赛画面"></canvas>
+              <div id="dbtrkCountdown" class="dbtrk-countdown" aria-live="polite"></div>
+              <button id="dbtrkTapL" class="dbtrk-tap-zone dbtrk-tap-left" type="button" aria-label="左侧交替按键"><span>左侧 / A</span></button>
+              <button id="dbtrkTapR" class="dbtrk-tap-zone dbtrk-tap-right" type="button" aria-label="右侧交替按键"><span>右侧 / D</span></button>
+              <button id="dbtrkJump" class="dbtrk-jump" type="button">起跳</button>
+              <div id="dbtrkRecord" class="dbtrk-record" aria-hidden="true">
+                <div class="dbtrk-record-inner">
+                  <span>NEW PERSONAL BEST</span>
+                  <strong>🎉 新纪录!</strong>
+                  <em id="dbtrkRecordValue"></em>
+                </div>
+              </div>
+            </div>
+
+            <aside class="dbtrk-panel">
+              <div class="dbtrk-panel-kicker">LIVE TELEMETRY</div>
+              <div class="dbtrk-metrics">
+                <div class="dbtrk-metric"><span>当前速度</span><strong id="dbtrkSpeed">0.0</strong><em>m/s</em></div>
+                <div class="dbtrk-metric"><span>已用时间</span><strong id="dbtrkTime">0.00</strong><em>s</em></div>
+                <div class="dbtrk-metric"><span>距离</span><strong id="dbtrkDistance">0.00</strong><em>m</em></div>
+              </div>
+              <div class="dbtrk-pb-line"><span>个人最好成绩</span><strong id="dbtrkPB">暂无 PB</strong></div>
+              <div id="dbtrkStatus" class="dbtrk-status">准备好后点击开始。挑战成绩会自动更新 PB。</div>
+              <div id="dbtrkHint" class="dbtrk-hint">交替按 A / D（或 ← / →）加速，速度由你的按键频率决定。</div>
+              <button id="dbtrkStart" class="dbtrk-start" type="button">开始挑战</button>
+              <div class="dbtrk-panel-foot">A / D 或 ← / → 交替加速 · 空格起跳 · 投掷项目按住鼠标/手指画圈</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<div class="dba-card" id="dbArenaCard" aria-labelledby="dbaTitle">
+  <div class="dba-head">
+    <div class="dba-heading">
+      <div class="dba-kicker">DUOBANG · VELOCITY ARENA / 2.5D</div>
+      <h3 class="dba-title" id="dbaTitle">🏟️ 双环联动竞技场</h3>
+      <p class="dba-sub">外圈赛车轰鸣，内场田径竞技。点击红色跑道开跑、点击沙池跳远、点击投掷圈挑战链球；也可以接管赛车，在键盘下听轮胎擦过边界。</p>
+    </div>
+    <div class="dba-live"><span class="dba-live-dot"></span><span>LIVE</span><span class="dba-clock" id="dbaClock">00:00</span></div>
+  </div>
+
+  <div class="dba-stage" id="dbaStage" tabindex="0" role="group" aria-label="双环竞技场交互舞台：点击内场跑道、沙池或链球投掷圈开启小游戏，点击外圈接管赛车">
+    <canvas id="dbaCanvas" role="img" aria-label="2.5D 双环竞技场：外圈两辆赛车，内圈三名田径运动员绕场运动；内场红色跑道、沙池与链球投掷圈可点击进入小游戏。"></canvas>
+
+    <div class="dba-topbar">
+      <div class="dba-view-switch" role="group" aria-label="选择竞技场视角">
+        <button type="button" class="dba-view-btn is-active" data-dba-view="god" aria-pressed="true">🔭 上帝视角 <small>全貌</small></button>
+        <button type="button" class="dba-view-btn" data-dba-view="car" aria-pressed="false">🏎️ 赛车视角 <small>外圈</small></button>
+      </div>
+      <div class="dba-top-right">
+        <button type="button" class="dba-drive-btn" id="dbaDriveBtn" aria-pressed="false" title="用键盘驾驶 CAR 01（W/S 加减速，A/D 变线）">🏎️ 接管赛车 <small>键盘</small></button>
+        <div class="dba-view-chip" id="dbaViewChip">🔭 上帝视角 · 全场景</div>
+      </div>
+    </div>
+
+    <div class="dba-hud" aria-hidden="true">
+      <div class="dba-hud-item"><span>CAR 01</span><strong id="dbaCarSpeed">0</strong><em>KM/H</em></div>
+      <div class="dba-hud-item"><span>LEAD RUNNER</span><strong id="dbaRunSpeed">0.0</strong><em>M/S</em></div>
+      <div class="dba-hud-item"><span>RACE CLOCK</span><strong id="dbaRaceClock">00:00</strong><em>MM:SS</em></div>
+    </div>
+
+    <div class="dba-legend" aria-hidden="true">
+      <span><i class="dba-dot runner"></i>3 名运动员</span>
+      <span><i class="dba-dot car"></i>2 台赛车</span>
+      <span>同帧联动</span>
+    </div>
+
+    <div class="dba-hintbar" id="dbaHintBar">
+      <span>🎯</span>
+      <span id="dbaHintText"><strong>红色跑道</strong>开跑 · <strong>沙池</strong>跳远 · <strong>投掷圈</strong>链球 · <strong>外圈</strong>接管赛车</span>
+    </div>
+
+    <div class="dba-touch" id="dbaTouch" aria-label="触屏驾驶控制">
+      <div class="dba-touch-row">
+        <button type="button" class="dba-tbtn" data-dba-touch="left" aria-label="向左变线">◀</button>
+        <button type="button" class="dba-tbtn" data-dba-touch="right" aria-label="向右变线">▶</button>
+      </div>
+      <div class="dba-touch-row">
+        <button type="button" class="dba-tbtn dba-tbtn-gas" data-dba-touch="gas" aria-label="加速">▲</button>
+        <button type="button" class="dba-tbtn" data-dba-touch="brake" aria-label="刹车">▼</button>
+      </div>
+    </div>
+
+    <div class="dba-toast" id="dbaToast" role="status" aria-live="polite"></div>
+
+    <i class="dba-corner tl"></i>
+    <i class="dba-corner tr"></i>
+    <i class="dba-corner bl"></i>
+    <i class="dba-corner br"></i>
+  </div>
+
+  <div class="dba-foot">
+    <span><strong>内圈 400M 田径场</strong> · 点击跑道 / 沙池 / 投掷圈开启挑战</span>
+    <span class="dba-pb-foot" id="dbaPBFoot">🏁 100M PB — · 🏖️ 跳远 PB — · 🔨 链球 PB —</span>
+    <span id="dbaFocus">实时渲染 · 60 FPS</span>
+  </div>
+
+  <div class="dba-modal" id="dbaModal" hidden aria-hidden="true" data-dba-game="sprint">
+    <div class="dba-modal-scrim" id="dbaModalScrim"></div>
+    <div class="dba-modal-live" id="dbaModalLiveTag">
+      <span class="dba-live-dot"></span><span>外圈实时</span><strong id="dbaModalCarSpeed">0</strong><em>KM/H</em>
+    </div>
+    <section class="dba-panel" role="dialog" aria-modal="true" aria-labelledby="dbaGameTitle" aria-describedby="dbaGameHint">
+      <header class="dba-panel-head">
+        <div>
+          <div class="dba-panel-kicker" id="dbaGameKicker">INNER TRACK · 100M SPRINT</div>
+          <h4 class="dba-panel-title" id="dbaGameTitle">100 米短跑</h4>
+        </div>
+        <div class="dba-panel-head-right">
+          <div class="dba-panel-pb" id="dbaGamePB">PB —</div>
+          <button type="button" class="dba-panel-close" id="dbaGameClose" aria-label="关闭小游戏">✕</button>
+        </div>
+      </header>
+
+      <div class="dba-game-stage" id="dbaGameStage" tabindex="-1">
+        <canvas id="dbaGameCanvas" role="img" aria-label="田径小游戏侧视图：侧向跑道、运动员与成绩"></canvas>
+        <div class="dba-game-badge" id="dbaGameBadge" hidden>REPLAY ×1.5</div>
+        <div class="dba-countdown" id="dbaGameCountdown" aria-live="polite"></div>
+        <button type="button" class="dba-tap dba-tap-l" id="dbaTapL" data-dba-run="left" aria-label="左侧加速">◀<small>A</small></button>
+        <button type="button" class="dba-tap dba-tap-r" id="dbaTapR" data-dba-run="right" aria-label="右侧加速"><small>D</small>▶</button>
+        <button type="button" class="dba-jumpbtn" id="dbaJumpBtn" aria-label="起跳" hidden>␣ 起跳</button>
+        <div class="dba-pb-burst" id="dbaPBBurst" aria-hidden="true">
+          <div class="dba-pb-burst-inner">
+            <span>NEW PERSONAL BEST</span>
+            <strong id="dbaPBBurstValue">0.00</strong>
+            <em>已写入本地 PB</em>
+          </div>
+          <div class="dba-confetti" id="dbaConfetti"></div>
+        </div>
+      </div>
+
+      <div class="dba-metrics">
+        <div class="dba-metric"><span>计时</span><strong id="dbaMTime">0.00</strong><em>s</em></div>
+        <div class="dba-metric"><span>距离</span><strong id="dbaMDist">0.00</strong><em>m</em></div>
+        <div class="dba-metric"><span>速度</span><strong id="dbaMSpeed">0.0</strong><em>m/s</em></div>
+        <div class="dba-metric"><span>状态</span><strong class="dba-metric-phase" id="dbaMPhase">待开始</strong><em id="dbaMPhaseUnit">READY</em></div>
+      </div>
+
+      <div class="dba-panel-actions">
+        <button type="button" class="dba-btn-primary" id="dbaGameStart">开始挑战</button>
+        <button type="button" class="dba-btn-ghost" id="dbaGameReplay">回放 PB</button>
+      </div>
+
+      <p class="dba-game-hint" id="dbaGameHint">交替按 <strong>A / D</strong>（或 ← / →）加速。手机端交替点击左右触控区。</p>
+
+      <footer class="dba-panel-foot">
+        <canvas id="dbaMiniLive" width="264" height="148" aria-label="外圈赛车实时小窗"></canvas>
+        <div class="dba-panel-foot-copy">
+          <strong><span class="dba-live-dot"></span>双环同帧运行</strong>
+          <span id="dbaMiniCaption">外圈赛车继续绕场 · 内场挑战独立计时</span>
+        </div>
+      </footer>
+    </section>
+  </div>
+</div>
+
+    <div class="divider">
+      <h3 data-i18n="pdfLibTitle">📖 PDF Library</h3>
+      <p class="muted" data-i18n="pdfLibDesc">Put PDF files in pdfs/ folder or edit PDF_BOOKS array to read online.</p>
+      <input type="text" id="pdfSearch" data-i18n-placeholder="pdfSearchPh" placeholder="🔍 Search title or description..." oninput="renderPdfLibrary()">
+      <div id="pdfCats" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"></div>
+      <div id="pdfList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 4. 工具 -->
+<div id="newsTab" class="tab">
+  <div class="card">
+    <h3 data-i18n="obdLiveTitle">📡 OBD-II Live Data (Bluetooth)</h3>
+    <p class="muted" style="font-size:13px;" data-i18n="obdLiveDesc">Requires ELM327 Bluetooth OBD adapter + Chrome/Edge browser.</p>
+    <button class="primary" onclick="connectOBD()" data-i18n="obdConnectBtn">🔗 Connect OBD</button>
+    <div id="obdLive" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;"></div>
+    <p id="obdLiveStatus" class="hint" style="margin-top:10px;" data-i18n="obdNotConnected">Not connected</p>
+  </div>
+  <div class="card">
+    <h3 data-i18n="obdTitle">🔍 OBD-II Fault Code Lookup</h3>
+    <p class="muted" data-i18n="obdDesc">Enter a fault code to find out what it means.</p>
+    <div style="display: flex; gap: 10px; margin-top: 15px;">
+      <input type="text" id="obdInput" placeholder="P0420" style="flex: 1; text-transform: uppercase; margin-bottom: 0;">
+      <button class="primary" style="width: auto; margin: 0; padding: 0 20px;" onclick="searchOBDCode()" data-i18n="obdSearchBtn">Search</button>
+    </div>
+    <div id="obdResult" class="result-box"></div>
+  </div>
+  <div class="card">
+    <h2 data-i18n="recallTitle">📰 Vehicle Recall</h2>
+    <p class="muted" data-i18n="recallDesc">Check recall records.</p>
+    <p class="hint" data-i18n="recallSource">Source: NHTSA (USA)</p>
+    <label for="newsMake" data-i18n="brandEnLabel">Brand (English)</label>
+    <input type="text" id="newsMake" value="Toyota">
+    <label for="newsModel" data-i18n="modelEnLabel">Model (English)</label>
+    <input type="text" id="newsModel" value="Camry">
+    <label for="newsYear" data-i18n="yearLabel">Year</label>
+    <input type="number" id="newsYear" value="2020">
+    <button class="primary" onclick="fetchRecalls()" data-i18n="queryRecall">Query</button>
+    <div id="recallResult" class="result-box"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="locationTitle">📍 My Location</h3>
+    <p class="muted" data-i18n="locationDesc">Detect from your IP.</p>
+    <button class="primary" onclick="detectLocation()" data-i18n="detectLocation">Detect</button>
+    <div id="locationResult" class="result-box"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="weatherTitle">🌤️ Weather</h3>
+    <p class="muted" data-i18n="weatherDesc">Weather + driving tips.</p>
+    <button class="primary" onclick="fetchWeather()" data-i18n="checkWeather">Check</button>
+    <div id="weatherResult" class="result-box"></div>
+  </div>
+  <div class="card">
+    <h3 data-i18n="rateTitle">💱 Exchange Rates</h3>
+    <p class="muted" data-i18n="rateDesc">Latest currency rates.</p>
+    <button class="primary" onclick="fetchExchangeRate()" data-i18n="checkRate">Check</button>
+    <div id="rateResult" class="result-box"></div>
+  </div>
+</div>
+
+<!-- 5. 技师工作台 -->
+<div id="techTab" class="tab">
+  <div class="card">
+    <h2 style="color:var(--primary-color);" data-i18n="techTitle">🔧 Vehicle Records (DMS)</h2>
+    <p class="hint" id="techSyncStatus" data-i18n="techSyncStatus">Storage: Local (localStorage). Cloud sync coming soon.</p>
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+      <input type="text" id="searchPlate" data-i18n-placeholder="techSearchPh" placeholder="Search plate (e.g. W 1234 A)" style="margin-bottom: 0; text-transform: uppercase;">
+      <button class="primary" style="width: auto; margin: 0; padding: 0 20px;" onclick="searchVehicle()" data-i18n="techSearchBtn">Search</button>
+    </div>
+    <div id="vehicleHistory" style="margin-bottom: 24px;"></div>
+    <div class="divider">
+      <h3 data-i18n="techNewRecord">📝 Add Service Record</h3>
+      <label data-i18n="techPlate">Plate Number</label>
+      <input type="text" id="techPlate" placeholder="W 1234 A" style="text-transform: uppercase;">
+      <label data-i18n="techMileage">Current Mileage (KM)</label>
+      <input type="number" id="techMileage" placeholder="e.g. 85000">
+      <label data-i18n="techServiceItem">Service Items</label>
+      <textarea id="techServiceItem" rows="2" data-i18n-placeholder="techServicePh" placeholder="e.g. Oil change, brake pads..."></textarea>
+      <button class="primary" onclick="saveServiceRecord()" data-i18n="techSaveBtn">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 地图 -->
+<div id="mapTab" class="tab">
+  <div class="card">
+    <h2 data-i18n="mapTitle">📍 Nearby Partner Workshops</h2>
+    <p class="muted" data-i18n="mapDesc">Showing nearest partner mechanics based on your location.</p>
+    <div id="map"></div>
+    <div id="shopList"></div>
+  </div>
+  <div class="card" style="background:rgba(230,57,70,0.08); border-left:4px solid var(--primary-color);">
+    <h3 data-i18n="towTitle">🚨 Emergency Towing</h3>
+    <p class="muted" data-i18n="towDesc">24-hour towing service. Tap to call.</p>
+    <a href="tel:+60123456789" class="primary" style="display:block; text-align:center; text-decoration:none;" data-i18n="towBtn">📞 Call Towing Now</a>
+  </div>
+</div>
+
+<!-- 7. 游戏3D 地平线驾驶 -->
+<div id="gameTab" class="tab">
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <div id="game3d-wrap">
+      <canvas id="duobangGameCanvas"></canvas>
+
+      <button id="dbExitGameBtn" type="button" title="退出游戏">⬅️ 退出游戏</button>
+
+      <button id="dbStartBtn" class="primary">🚚 开始驾驶</button>
+
+      <div id="duobangHud"
+           style="position:absolute;inset:0;pointer-events:none;color:#fff;
+                  font-family:'Helvetica Neue',Arial,'PingFang SC',sans-serif;
+                  text-shadow:0 2px 10px rgba(0,0,0,.8)">
+
+        <!-- 比赛计分板：圈数 / 当前圈计时 / 最佳纪录 -->
+        <div id="dbScoreboard"
+             style="position:absolute;left:50%;top:14px;transform:translateX(-50%);
+                    display:flex;flex-direction:column;align-items:center;gap:3px;
+                    min-width:252px;padding:9px 24px 10px;border-radius:14px;
+                    background:rgba(16,20,28,.55);border:1px solid rgba(255,255,255,.18);
+                    box-shadow:0 10px 28px rgba(0,0,0,.28);backdrop-filter:blur(7px);
+                    -webkit-backdrop-filter:blur(7px);white-space:nowrap;
+                    font-variant-numeric:tabular-nums;letter-spacing:.5px;z-index:6;">
+          <div style="font-size:15px;font-weight:900;line-height:1.25;">🏁 圈数: <b id="dbLap">1/3</b></div>
+          <div style="font-size:13px;line-height:1.25;">⏱️ 当前时间: <b id="dbLapTime">00:00.00</b></div>
+          <div style="font-size:13px;line-height:1.25;">👑 最佳纪录: <b id="dbBestLap">--:--.--</b></div>
+        </div>
+
+        <!-- 车辆状态提示条：正常 / 故障 + 紧急维修提示 -->
+        <div id="dbVehStatus"
+             style="position:absolute;left:50%;top:102px;transform:translateX(-50%);
+                    display:flex;flex-direction:column;align-items:center;gap:2px;
+                    padding:6px 18px 7px;border-radius:12px;
+                    background:rgba(16,20,28,.5);border:1px solid rgba(255,255,255,.16);
+                    box-shadow:0 8px 22px rgba(0,0,0,.22);backdrop-filter:blur(6px);
+                    -webkit-backdrop-filter:blur(6px);white-space:nowrap;
+                    font-size:12.5px;line-height:1.45;z-index:6;">
+          <div>🛠️ 车辆状态：<b id="dbVehState" style="color:#7de3a1;">正常</b></div>
+          <div id="dbRepairHint" style="display:none;color:#ffd479;font-size:12px;font-weight:700;">按 R 键紧急维修（每圈限 1 次）</div>
+        </div>
+
+        <!-- 故障文字弹窗 -->
+        <div id="dbFailToast"
+             style="position:absolute;left:50%;top:158px;transform:translateX(-50%);
+                    display:none;opacity:0;padding:9px 20px;border-radius:11px;
+                    background:rgba(122,16,20,.85);border:1px solid rgba(255,92,92,.85);
+                    box-shadow:0 0 26px rgba(255,40,40,.45);font-size:15px;font-weight:900;
+                    letter-spacing:.5px;white-space:nowrap;z-index:9;pointer-events:none;
+                    transition:opacity .2s ease;"></div>
+
+        <!-- 屏幕边缘红色警告（故障时闪烁） -->
+        <div id="dbFailFlash"
+             style="position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;
+                    box-shadow:inset 0 0 74px 20px rgba(255,26,26,.9);
+                    border:2px solid rgba(255,60,60,.8);border-radius:12px;
+                    transition:opacity .06s linear;"></div>
+
+        <!-- 起跑倒计时数字 -->
+        <div id="dbCountdown"
+             style="position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+                    font-size:86px;font-weight:900;line-height:1;opacity:0;
+                    pointer-events:none;text-shadow:0 4px 24px rgba(0,0,0,.65);
+                    transition:opacity .18s ease;z-index:7;"></div>
+
+        <!-- 比赛结束提示（页面内浮层，不使用 alert/confirm/prompt） -->
+        <div id="dbFinish"
+             style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+                    background:rgba(6,9,14,.5);pointer-events:none;z-index:8;">
+          <div style="pointer-events:auto;text-align:center;padding:26px 36px;border-radius:18px;
+                      background:rgba(18,22,30,.86);border:1px solid rgba(255,255,255,.22);
+                      box-shadow:0 20px 54px rgba(0,0,0,.5);backdrop-filter:blur(8px);">
+            <div style="font-size:27px;font-weight:900;letter-spacing:2px;">🏁 比赛结束！</div>
+            <div id="dbFinishDetail" style="margin-top:10px;font-size:13px;line-height:2;opacity:.94;"></div>
+            <button id="dbRestartBtn" type="button" class="primary"
+                    style="margin-top:14px;pointer-events:auto;">🔄 再来一局</button>
+          </div>
+        </div>
+
+        <div style="position:absolute;left:18px;bottom:16px;">
+          <div style="display:flex;align-items:flex-end;gap:6px;">
+            <span id="dbSpeed" style="font-size:44px;font-weight:900;line-height:.9;font-variant-numeric:tabular-nums;">0</span>
+            <span style="font-size:12px;opacity:.7;padding-bottom:6px;letter-spacing:1px;">KM/H</span>
+          </div>
+          <div style="width:180px;height:7px;margin-top:6px;border-radius:4px;
+                      background:rgba(255,255,255,.18);overflow:hidden;">
+            <div id="dbRpmBar" style="height:100%;width:0%;border-radius:4px;
+                 background:linear-gradient(90deg,#43d17a,#f2e14c 62%,#ff5c3d);"></div>
+          </div>
+          <div style="margin-top:6px;font-size:12px;opacity:.92;">
+            档位 <b id="dbGear" style="color:#ffd479;">1</b> ·
+            离合 <b id="dbClutch" style="color:#7de3a1;">接合</b> ·
+            转速 <b id="dbRpm">800</b>
+          </div>
+        </div>
+
+        <div style="position:absolute;right:16px;bottom:16px;font-size:12px;
+                    line-height:1.9;opacity:.9;text-align:right;">
+          <div><span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">A</span> 离合器</div>
+          <div><span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">S</span> / <b>↓</b> 刹车 &nbsp;
+               <span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">D</span> / <b>W</b> / <b>↑</b> 油门</div>
+          <div><span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">←</span>
+               <span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">→</span> 方向盘</div>
+          <div><span style="display:inline-block;min-width:22px;padding:2px 6px;border-radius:5px;
+                    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                    font-weight:800;">R</span> 紧急维修（每圈限 1 次）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗区 -->
+<div id="tireModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--primary-color);" id="modalTireTitle">Tire Issue</h3>
+    <div class="symptom-list" id="symptomList"></div>
+    <button class="small" style="width:100%;" onclick="closeTireModal()" data-i18n="cancelBtn">Cancel</button>
+  </div>
+</div>
+
+<div id="reportModal" class="modal">
+  <div class="modal-content" style="max-width: 800px; padding: 10px;">
+    <h3 style="margin-top:0; text-align:center; color:var(--text-color);" data-i18n="reportPreview">Report Preview</h3>
+    <div id="reportArea" style="position: relative; left: 0; top: 0; width: 100%; box-shadow: 0 0 10px rgba(0,0,0,0.1); padding: 30px; background:#fff;">
+      <div class="report-header">
+        <div>
+          <h1 class="report-title">DuoBang 多帮</h1>
+          <p style="margin:5px 0 0; color:#666;" id="reportSubTitle">Diagnostic Report</p>
+        </div>
+        <img src="logo.png" style="width:60px; height:60px;" onerror="this.src='https://via.placeholder.com/60?text=Logo'">
+      </div>
+      <table class="report-table">
+        <tr><th width="30%" id="thPlate">Plate</th><td id="reportPlate">W 1234 A</td></tr>
+        <tr><th id="thPhone">Phone</th><td id="reportPhone">0123456789</td></tr>
+        <tr><th id="thDate">Date</th><td id="reportDate">2026-10-24</td></tr>
+      </table>
+      <h3 style="margin-top:30px; color:#333;" id="thIssues">Reported Issues</h3>
+      <table class="report-table">
+        <thead><tr><th id="thLocation">Location</th><th id="thSymptom">Symptom</th></tr></thead>
+        <tbody id="reportTableBody"></tbody>
+      </table>
+      <div class="report-footer" id="reportFooterText">Generated by DuoBang App</div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button class="small" style="flex:1;" onclick="closeReportModal()" data-i18n="closeBtn">Close</button>
+      <button class="primary" style="flex:2; margin-top:0;" onclick="downloadReport()" data-i18n="downloadBtn">⬇️ Download</button>
+    </div>
+  </div>
+</div>
+
+<div id="pdfModal" class="modal">
+  <div class="modal-content" style="max-width: 900px; height: 90vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="pdfModalTitle" style="margin:0; color:var(--primary-color);"></h3>
+      <button class="small" onclick="closePdfModal()">✕ <span data-i18n="closeBtn">Close</span></button>
+    </div>
+    <canvas id="pdfCanvas"></canvas>
+    <div style="display:flex; gap:10px; align-items:center; margin-top:12px;">
+      <button class="small" onclick="pdfPrev()" data-i18n="pdfPrev">◀ Prev</button>
+      <span id="pdfPageInfo" style="flex:1; text-align:center;">1 / 1</span>
+      <button class="small" onclick="pdfNext()" data-i18n="pdfNext">Next ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- 网站资料弹窗 -->
+<div id="siteInfoModal" class="modal">
+  <div class="modal-content" style="max-width: 440px;">
+    <div style="text-align:center; margin-bottom: 8px;">
+      <img src="logo.png" alt="DuoBang" style="width:64px;height:64px;border-radius:14px;" onerror="this.src='https://via.placeholder.com/64?text=Logo'">
+      <h2 style="margin:8px 0 2px;color:var(--primary-color);">DuoBang 多帮</h2>
+      <p class="muted" style="margin:0 0 16px;font-size:13px;">发现 · 寻找 · 解决问题</p>
+    </div>
+    <h3 data-i18n="siteInfoTitle" style="margin:0 0 10px;color:var(--primary-color);">📖 网站资料</h3>
+    <div class="result-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <span data-i18n="siteInfoLaunch">🚀 上线日期</span>
+      <strong id="infoLaunchDate">--</strong>
+    </div>
+    <div class="result-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <span data-i18n="siteInfoRunning">📅 已运行</span>
+      <strong id="infoRunning">--</strong>
+    </div>
+    <div class="result-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <span data-i18n="siteInfoToday">⏱️ 今日在线</span>
+      <strong id="infoToday">0 秒</strong>
+    </div>
+    <div class="result-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <span data-i18n="siteInfoTotal">📊 累计在线</span>
+      <strong id="infoTotal" style="text-align:right;font-size:13px;">0 个月 0 天</strong>
+    </div>
+    <p class="hint" style="margin-top:10px;font-size:12px;">时间记录保存在本地浏览器，仅统计页面处于前台的时间。</p>
+    <button class="primary" onclick="closeSiteInfo()" data-i18n="closeBtn">关闭</button>
+  </div>
+</div>
+
+<!-- 个人画板弹窗（首页 · 个人目标） -->
+<div id="noteModal" class="modal" onclick="if (event.target === this) closeNotes()">
+  <div class="modal-content notes-modal-content" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="notes-modal-head">
+      <div>
+        <h2 id="notesTitle" style="margin:0 0 4px; color: var(--primary-color);">🎨 个人画板</h2>
+        <p class="muted" style="margin:0; font-size:13px;">写日记、拆解目标、记录训练心得 · 保存在本机浏览器</p>
+      </div>
+      <button type="button" class="small" onclick="closeNotes()" aria-label="关闭画板">✕</button>
+    </div>
+    <textarea id="notesInput" rows="10" aria-label="个人画板内容" placeholder="写下今天想记录的内容…（Ctrl / ⌘ + Enter 快速保存，Esc 关闭）" onkeydown="if (event.key === 'Escape') { closeNotes(); } else if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); saveNotes(); }"></textarea>
+    <div class="notes-actions">
+      <span id="notesStatus" class="hint" role="status" aria-live="polite"></span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="small" onclick="closeNotes()">关闭</button>
+        <button type="button" class="primary" onclick="saveNotes()">💾 保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 家庭账本弹窗（身份工作台 · 家长） -->
+<div class="dbhl-modal" id="dbHomeLedgerModal" hidden>
+  <div class="dbhl-backdrop" data-dbhl-close aria-hidden="true"></div>
+  <section class="dbhl-shell" role="dialog" aria-modal="true" aria-labelledby="dbhlTitle" aria-describedby="dbhlSub">
+    <header class="dbhl-head">
+      <div class="dbhl-head-copy">
+        <p class="dbhl-kicker">🏠 DUOBANG · HOME LEDGER</p>
+        <h2 id="dbhlTitle">📒 家庭账本</h2>
+        <p id="dbhlSub">水电费、房租和日常开销，一笔一笔都记在本机。</p>
+      </div>
+      <div class="dbhl-head-actions">
+        <button type="button" class="dbhl-back" id="dbhlBack">⬅️ 返回悬浮岛</button>
+        <button type="button" class="dbhl-close" id="dbhlClose" data-dbhl-close aria-label="关闭家庭账本">✕</button>
+      </div>
+    </header>
+
+    <div class="dbhl-stats" aria-label="家庭账本汇总">
+      <article class="dbhl-stat">
+        <span class="dbhl-stat-icon" aria-hidden="true">💸</span>
+        <div><span>账本合计</span><strong id="dbhlTotal">RM 0.00</strong></div>
+      </article>
+      <article class="dbhl-stat">
+        <span class="dbhl-stat-icon" aria-hidden="true">🏠</span>
+        <div><span>房租合计</span><strong id="dbhlRent">RM 0.00</strong></div>
+      </article>
+      <article class="dbhl-stat">
+        <span class="dbhl-stat-icon" aria-hidden="true">💧</span>
+        <div><span>水电合计</span><strong id="dbhlUtility">RM 0.00</strong></div>
+      </article>
+    </div>
+
+    <div class="dbhl-body">
+      <section class="dbhl-list-panel" aria-labelledby="dbhlListTitle">
+        <div class="dbhl-list-head">
+          <h3 id="dbhlListTitle">最近记录</h3>
+          <span class="dbhl-demo-tag">示例数据 · 可删除</span>
+        </div>
+        <div class="dbhl-list" id="dbhlList"></div>
+        <p class="dbhl-empty" id="dbhlEmpty" hidden>还没有记录，先在右边记一笔。</p>
+      </section>
+
+      <form class="dbhl-form" id="dbhlForm" novalidate>
+        <h3>✍️ 记一笔</h3>
+        <label class="dbhl-field" for="dbhlCategory">
+          <span>类别</span>
+          <select id="dbhlCategory" required>
+            <option value="rent">🏠 房租</option>
+            <option value="water">💧 水费</option>
+            <option value="electric">⚡ 电费</option>
+            <option value="other">🧾 其他</option>
+          </select>
+        </label>
+        <div class="dbhl-form-row">
+          <label class="dbhl-field" for="dbhlAmount">
+            <span>金额（RM）</span>
+            <input id="dbhlAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="例如：186.20" required>
+          </label>
+          <label class="dbhl-field" for="dbhlDate">
+            <span>日期</span>
+            <input id="dbhlDate" type="date" required>
+          </label>
+        </div>
+        <label class="dbhl-field" for="dbhlNote">
+          <span>备注（可选）</span>
+          <input id="dbhlNote" type="text" maxlength="60" placeholder="例如：11 月电费">
+        </label>
+        <button type="submit" class="dbhl-submit">💾 保存这一笔</button>
+        <p class="dbhl-status" id="dbhlStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <footer class="dbhl-foot">数据只保存在这台设备的浏览器里 · 示例记录可点「删除」清理</footer>
+  </section>
+</div>
+
+<div class="footer" style="text-align: center; color: var(--muted-color); font-size: 13px; margin: 24px 0;" data-i18n="footer">DuoBang</div>
+
+<script src="js/main.js"></script>
+<script src="js/map.js"></script>
+
+<script src="js/racing.js"></script>
+
+<script src="js/athletics.js"></script>
+<script src="js/sw-register.js"></script>
+
+<!-- ===== 一键下载 Windows 桌面版（悬浮按钮） ===== -->
+<a href="./download/DuoBang%20Setup%201.0.0.exe" download class="download-float-btn">
+  <span class="dl-icon">🪟</span>
+  <span class="dl-text" data-i18n="downloadDesktopBtn">下载桌面版</span>
+</a>
+<!-- ===== Perodua Axia V8 引擎数字孪生（独立脚本，IIFE 防污染） ===== -->
+<script src="js/learning-engine.js"></script>
+<!-- ===== 汽车底盘与悬挂 3D（独立脚本，IIFE 防污染） ===== -->
+<script src="js/learning-chassis.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="csScript" src="js/circuit.js"></script>
+
+<!-- ===== 英标插头与接线原理（学习中心，独立脚本，IIFE 防污染） ===== -->
+<script src="js/learning-uk-plug.js"></script>
+
+
+<script id="powerLabScript" src="js/power-lab.js"></script>
+<!-- ===== 账户系统（第一阶段 · 登录/注册/找回密码） ===== -->
+
+
+<div id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-shell">
+    <div class="auth-head">
+      <img class="auth-logo" src="logo.png" alt="DuoBang" onerror="this.style.display='none'">
+      <div>
+        <h2 class="auth-title" id="authTitle">DuoBang 账号</h2>
+        <p class="auth-sub">登录后，你的资料与作品只保存在本机浏览器</p>
+      </div>
+      <button type="button" class="auth-close" id="authCloseBtn" aria-label="关闭登录窗口" title="关闭">✕</button>
+    </div>
+
+    <p class="auth-gate-hint auth-hidden" id="authGateHint">请先登录以保存你的数据</p>
+
+    <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+      <button type="button" class="auth-tab active" id="authTabLogin" role="tab" aria-selected="true" aria-controls="authPaneLogin">登录</button>
+      <button type="button" class="auth-tab" id="authTabRegister" role="tab" aria-selected="false" aria-controls="authPaneRegister">注册</button>
+    </div>
+
+    <!-- 登录 -->
+    <section class="auth-pane active" id="authPaneLogin" role="tabpanel" aria-labelledby="authTabLogin">
+      <label for="authLoginUser">用户名</label>
+      <input id="authLoginUser" type="text" autocomplete="username" placeholder="请输入用户名" spellcheck="false">
+      <label for="authLoginPass">密码</label>
+      <div class="auth-pass-wrap">
+        <input id="authLoginPass" type="password" autocomplete="current-password" placeholder="请输入密码">
+        <button type="button" class="auth-eye" data-eye="authLoginPass" aria-label="显示密码" title="显示/隐藏密码">👁</button>
+      </div>
+      <button type="button" class="auth-primary" id="authLoginBtn">登 录</button>
+      <button type="button" class="auth-link" id="authForgotBtn">忘记密码？</button>
+    </section>
+
+    <!-- 注册 -->
+    <section class="auth-pane" id="authPaneRegister" role="tabpanel" aria-labelledby="authTabRegister">
+      <label for="authRegUser">用户名</label>
+      <input id="authRegUser" type="text" autocomplete="username" placeholder="2–20 位，可用中文、字母、数字、_ . -" spellcheck="false">
+      <label for="authRegPass">密码</label>
+      <input id="authRegPass" type="password" autocomplete="new-password" placeholder="至少 4 位">
+      <label for="authRegPass2">确认密码</label>
+      <input id="authRegPass2" type="password" autocomplete="new-password" placeholder="再次输入密码">
+      <label for="authRegQuestion">密保问题（用于找回密码）</label>
+      <select id="authRegQuestion"></select>
+      <label for="authRegAnswer">密保答案</label>
+      <input id="authRegAnswer" type="text" autocomplete="off" placeholder="答案不区分大小写" spellcheck="false">
+      <button type="button" class="auth-primary" id="authRegisterBtn">创建账号</button>
+    </section>
+
+    <!-- 忘记密码 -->
+    <section class="auth-pane" id="authPaneReset" role="tabpanel">
+      <div id="authResetStep1">
+        <label for="authResetUser">用户名</label>
+        <input id="authResetUser" type="text" autocomplete="username" placeholder="请输入要找回的用户名" spellcheck="false">
+        <button type="button" class="auth-primary" id="authResetNextBtn">下一步</button>
+        <button type="button" class="auth-link" data-auth-goto="login">返回登录</button>
+      </div>
+
+      <div id="authResetStep2" class="auth-hidden">
+        <p class="auth-q" id="authResetQuestionText"></p>
+        <label for="authResetAnswer">密保答案</label>
+        <input id="authResetAnswer" type="text" autocomplete="off" placeholder="请输入密保答案" spellcheck="false">
+        <button type="button" class="auth-primary" id="authResetVerifyBtn">验证答案</button>
+        <button type="button" class="auth-link" data-auth-goto="login">返回登录</button>
+      </div>
+
+      <div id="authResetStep3" class="auth-hidden">
+        <label for="authNewPass">新密码</label>
+        <input id="authNewPass" type="password" autocomplete="new-password" placeholder="至少 4 位">
+        <label for="authNewPass2">确认新密码</label>
+        <input id="authNewPass2" type="password" autocomplete="new-password" placeholder="再次输入新密码">
+        <button type="button" class="auth-primary" id="authResetSaveBtn">重置密码</button>
+        <button type="button" class="auth-link" data-auth-goto="login">返回登录</button>
+      </div>
+    </section>
+
+    <p class="auth-status" id="auth-msg" role="status" aria-live="polite"></p>
+    <button type="button" class="auth-link auth-guest-btn" id="authGuestBtn">先随便逛逛（游客模式）</button>
+    <p class="auth-foot">🔒 账号与作品仅存放在本机浏览器 localStorage · 不会上传到服务器</p>
+  </div>
+</div>
+
+<button type="button" id="auth-userbar" class="auth-hidden" title="点击退出当前账号">
+  <span id="authUserbarName">未登录</span>
+  <span class="auth-userbar-dot">·</span>
+  <span>退出</span>
+</button>
+
+<div id="auth-toast" role="status" aria-live="polite"></div>
+
+<!-- 退出登录确认（游客化后不再直接退出，先确认一次） -->
+<div id="authLogoutModal" class="auth-confirm auth-hidden" role="dialog" aria-modal="true" aria-labelledby="authLogoutTitle">
+  <div class="auth-confirm-box">
+    <h3 class="auth-confirm-title" id="authLogoutTitle">退出登录？</h3>
+    <p class="auth-confirm-text">退出后将进入游客模式，仍可试玩所有游戏；已保存的数据不会删除，重新登录即可继续使用。</p>
+    <div class="auth-confirm-actions">
+      <button type="button" class="auth-link" onclick="closeLogoutConfirm()">取消</button>
+      <button type="button" class="auth-primary auth-primary-danger" onclick="confirmLogout()">退出登录</button>
+    </div>
+  </div>
+</div>
+
+<script id="duobang-auth-script" src="js/auth.js"></script>
+<script src="js/mobile-swipe.js"></script>
+
+<!-- ===== 新手引导 · 5 分钟基础培训（start） ===== -->
+
+
+<div id="dbOnboarding" class="db-ob" aria-hidden="true">
+  <div class="db-ob-scrim"></div>
+  <div class="db-ob-panel" id="dbObPanel" role="dialog" aria-label="新手引导" aria-modal="false">
+    <div class="db-ob-head">
+      <div class="db-ob-head-left">
+        <div class="db-ob-step" id="dbObStep">STEP 1 / 3</div>
+        <div class="db-ob-dots" aria-hidden="true">
+          <i class="db-ob-dot active"></i><i class="db-ob-dot"></i><i class="db-ob-dot"></i>
+        </div>
+      </div>
+      <button type="button" class="db-ob-skip" id="dbObSkip" title="跳过新手引导，直接自由探索">跳过引导</button>
+    </div>
+    <div class="db-ob-title" id="dbObTitle">🔧 第一课 · 3D 引擎拆解</div>
+    <div class="db-ob-desc" id="dbObDesc">👋 欢迎！这是你的第一台 V8 引擎。请点击画面中【黄色的火花塞】，把它拆下来。</div>
+    <div class="db-ob-sub" id="dbObSub">⏳ 正在加载 3D 引擎（首次约 71 MB）…</div>
+    <div class="db-ob-bar" aria-hidden="true"><i id="dbObBar"></i></div>
+    <div class="db-ob-foot">
+      <div class="db-ob-tip" id="dbObTip">提示：火花塞分布在引擎两侧，点中任意一支都算完成。</div>
+      <div class="db-ob-xp" id="dbObXp">⭐ 经验 +0</div>
+    </div>
+  </div>
+</div>
+
+<div id="dbObToast" class="db-ob-toast" role="status" aria-live="polite"></div>
+
+<div id="dbObReward" class="db-ob-reward" aria-hidden="true">
+  <div class="db-ob-reward-veil"></div>
+  <div class="db-ob-confetti" id="dbObConfetti" aria-hidden="true"></div>
+  <div class="db-ob-modal" role="dialog" aria-modal="true" aria-labelledby="dbObRewardTitle">
+    <div class="db-ob-medal" aria-hidden="true">🎖️</div>
+    <div class="db-ob-reward-kicker">TRAINING COMPLETE · 3 / 3</div>
+    <h3 id="dbObRewardTitle">🎉 恭喜你！你已完成基础培训，获得【初级机械师】徽章！</h3>
+    <p>3 个引导任务全部完成 · 累计 +100 经验</p>
+    <p class="db-ob-reward-note">学习中心的 3D 引擎、电路沙盒等全部模块已解锁，可以自由探索了。</p>
+    <button type="button" class="db-ob-enter" id="dbObEnter">进入实验室</button>
+    <div class="db-ob-reward-small">徽章保存在本机浏览器 · 下次进入不会再打断你</div>
+  </div>
+</div>
+
+<script src="js/onboarding.js"></script>
+<!-- ===== 新手引导 · 5 分钟基础培训（end） ===== -->
+
+<!-- ============================================================
+     DuoBang 语言角 · Language Lab（独立模块 · start）
+     仅新增 HTML / CSS / 独立 script，不修改主站其他模块。
+     ============================================================ -->
+
+
+<!-- ===== DuoBang 语言角 · Language Lab（start） ===== -->
+<div id="dbLangLab" class="dbl" aria-hidden="true">
+  <div class="dbl-shell" id="dblShell" role="dialog" aria-modal="true" aria-labelledby="dblTitle" aria-describedby="dblSubtitle">
+    <div class="dbl-flash" id="dblFlash" aria-hidden="true"></div>
+
+    <header class="dbl-bar">
+      <button type="button" class="dbl-icon-btn" id="dblBack" aria-label="返回">←</button>
+      <div class="dbl-brand">
+        <span class="dbl-brand-mark" aria-hidden="true">🦉</span>
+        <div class="dbl-brand-text">
+          <strong>语言角</strong>
+          <small>LANGUAGE LAB</small>
+        </div>
+      </div>
+      <div class="dbl-bar-right">
+        <span class="dbl-chip dbl-chip--hearts" id="dblHearts" title="每关 3 颗心，配对错误扣 1 颗">❤️❤️❤️</span>
+        <span class="dbl-chip dbl-chip--xp" id="dblXp" title="语言角累计经验">⚡ 0 XP</span>
+        <button type="button" class="dbl-icon-btn" id="dblSound" aria-label="关闭音效" aria-pressed="true">🔊</button>
+      </div>
+    </header>
+
+    <section class="dbl-view dbl-view--picker is-active" id="dblPicker" aria-labelledby="dblTitle">
+      <div class="dbl-mascot" aria-hidden="true">
+        <div class="dbl-owl">🦉</div>
+        <div class="dbl-bubble">Hi！今天想学哪门语言？<br>配对成功就能拿到经验值哦。</div>
+      </div>
+      <p class="dbl-kicker">DUOBANG · LANGUAGE LAB</p>
+      <h2 class="dbl-title" id="dblTitle">选择你想学的语言<span class="dbl-title-icon" aria-hidden="true">🌍</span></h2>
+      <p class="dbl-subtitle" id="dblSubtitle">6 种语言 · 新手「单词连线配对」。点一个国家，把左边单词和右边中文意思配成对：<b>配对成功 +10 经验</b>，配错扣 1 颗 ❤️。</p>
+      <div class="dbl-lang-grid" id="dblLangGrid" aria-label="语言列表"></div>
+      <div class="dbl-picker-foot">
+        <span id="dblPickerXp">⚡ 累计 0 XP</span>
+        <span>每关全对额外 +20 经验</span>
+        <span>🔊 音效由 Web Audio 实时合成</span>
+      </div>
+    </section>
+
+    <section class="dbl-view dbl-view--game" id="dblGame" aria-labelledby="dblLevelName">
+      <div class="dbl-game-head">
+        <div class="dbl-level-line">
+          <div class="dbl-level-flag" id="dblLevelFlag" aria-hidden="true">🇵🇹</div>
+          <div class="dbl-level-meta">
+            <strong id="dblLevelName">葡萄牙语</strong>
+            <small id="dblLevelSub">第 1 关 · 新手配对</small>
+          </div>
+          <span class="dbl-level-count" id="dblLevelCount">0 / 5 配对</span>
+        </div>
+        <div class="dbl-progress" id="dblProgress" role="progressbar" aria-label="本关配对进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <i id="dblProgressBar"></i>
+        </div>
+        <p class="dbl-tip" id="dblTip">👆 先点左边外语单词，再点右边中文意思</p>
+      </div>
+
+      <div class="dbl-board" id="dblBoard">
+        <div class="dbl-col">
+          <div class="dbl-col-head"><span id="dblLeftFlag" aria-hidden="true">🇵🇹</span><span id="dblLeftLabel">Português</span></div>
+          <div class="dbl-cards" id="dblLeftCards"></div>
+        </div>
+        <div class="dbl-col dbl-col--right">
+          <div class="dbl-col-head"><span aria-hidden="true">🇨🇳</span><span id="dblRightLabel">中文意思</span></div>
+          <div class="dbl-cards" id="dblRightCards"></div>
+        </div>
+      </div>
+
+      <p class="dbl-feedback" id="dblFeedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="dbl-modal" id="dblModal" aria-hidden="true" aria-labelledby="dblModalTitle">
+      <div class="dbl-modal-card" id="dblModalCard">
+        <div class="dbl-confetti" id="dblConfetti" aria-hidden="true"></div>
+        <div class="dbl-modal-medal" id="dblModalMedal" aria-hidden="true">🎉</div>
+        <p class="dbl-kicker" id="dblModalKicker">LEVEL COMPLETE</p>
+        <h3 class="dbl-modal-title" id="dblModalTitle">🎉 本关完成！</h3>
+        <p class="dbl-modal-desc" id="dblModalDesc">获得 70 经验</p>
+        <div class="dbl-modal-stats" id="dblModalStats"></div>
+        <div class="dbl-modal-words" id="dblModalWords"></div>
+        <div class="dbl-modal-actions">
+          <button type="button" class="dbl-btn dbl-btn--primary" id="dblModalPrimary">继续下一关</button>
+          <button type="button" class="dbl-btn dbl-btn--ghost" id="dblModalSecondary">返回主页</button>
+        </div>
+        <button type="button" class="dbl-modal-alt" id="dblModalAlt">换个语言</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== DuoBang 语言角 · Language Lab（end） ===== -->
+
+
+<script id="dbLangLabScript" src="js/lang-lab.js"></script>
+<!-- ============================================================
+     DuoBang 语言角 · Language Lab（独立模块 · end）
+     ============================================================ -->
+
+
+<script id="dbCarRepairScript" src="js/car-repair.js"></script>
+<!-- ============================================================
+     DuoBang KPP 驾考闯关 · Undang-Quiz（独立模块 · style/markup/script）
+     仅新增本模块与首页入口；不修改赛车 / 电路 / UGC 核心代码
+     ============================================================ -->
+
+
+<!-- ============================================================
+     DuoBang KPP 驾考闯关 · Undang-Quiz（独立模块 · start）
+     ============================================================ -->
+<div id="dbKppQuiz" class="dkq" aria-hidden="true">
+  <div class="dkq-shell" id="dkqShell" role="dialog" aria-modal="true" aria-labelledby="dkqTitle">
+    <header class="dkq-bar">
+      <button type="button" class="dkq-icon-btn" id="dkqClose" aria-label="退出 KPP 驾考闯关">✕</button>
+      <div class="dkq-progress" id="dkqProgress" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="dkqProgressBar"></i>
+      </div>
+      <div class="dkq-hearts" id="dkqHearts" aria-label="剩余生命值 3 / 3">❤️❤️❤️</div>
+      <button type="button" class="dkq-icon-btn dkq-sound" id="dkqSound" aria-label="关闭音效" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="dkq-intro" id="dkqIntro" aria-labelledby="dkqTitle">
+      <div class="dkq-mascot" aria-hidden="true">🦉</div>
+      <p class="dkq-kicker">UNDANG-QUIZ · KPP</p>
+      <h2 class="dkq-title" id="dkqTitle">KPP 驾考闯关</h2>
+      <p class="dkq-subtitle">马来西亚驾驶教育课程 · 10 道官方路考选择题。<br>答对「叮」一声，答错扣一颗心——看看你能不能一次通关。</p>
+      <div class="dkq-rules">
+        <div class="dkq-rule">
+          <span aria-hidden="true">🎯</span>
+          <div><strong>10 道 KPP 核心题</strong><small>交通标志 · 安全距离 · 紧急情况 · 优先权</small></div>
+        </div>
+        <div class="dkq-rule">
+          <span aria-hidden="true">❤️</span>
+          <div><strong>3 颗生命值</strong><small>每答错一题扣 1 颗心，扣完即 Game Over</small></div>
+        </div>
+        <div class="dkq-rule">
+          <span aria-hidden="true">🔊</span>
+          <div><strong>Duolingo 式即时反馈</strong><small>绿色进度条 · 屏幕抖动 · 解析弹层 · 重新开始</small></div>
+        </div>
+      </div>
+      <div class="dkq-intro-actions">
+        <button type="button" class="dkq-btn dkq-btn--primary" id="dkqStart">开始闯关</button>
+        <button type="button" class="dkq-btn dkq-btn--ghost" id="dkqGuide">📖 打开 KPP 官方指南</button>
+      </div>
+      <p class="dkq-best" id="dkqBest">最佳纪录：—</p>
+    </section>
+
+    <section class="dkq-quiz" id="dkqQuizView" hidden aria-label="KPP 驾考答题">
+      <main class="dkq-main" id="dkqMain">
+        <div class="dkq-stage" id="dkqStage">
+          <div class="dkq-eyebrow">
+            <span id="dkqCount">第 1 题 / 10</span>
+            <span class="dkq-dot" aria-hidden="true">•</span>
+            <span class="dkq-tag" id="dkqTag">交通标志</span>
+          </div>
+          <div class="dkq-visual" id="dkqVisual" aria-hidden="true"></div>
+          <h2 class="dkq-question" id="dkqQuestion"></h2>
+          <div class="dkq-streak" id="dkqStreak" hidden>🔥 连对 <b id="dkqStreakNum">0</b> 题</div>
+        </div>
+        <div class="dkq-options" id="dkqOptions" role="group" aria-label="答案选项"></div>
+      </main>
+      <footer class="dkq-footer" id="dkqFooter">
+        <div class="dkq-feedback" id="dkqFeedback" aria-live="polite">
+          <div class="dkq-feedback-icon" id="dkqFeedbackIcon" aria-hidden="true">✓</div>
+          <div class="dkq-feedback-copy">
+            <div class="dkq-feedback-title" id="dkqFeedbackTitle"></div>
+            <p class="dkq-feedback-text" id="dkqFeedbackText"></p>
+            <p class="dkq-feedback-answer" id="dkqFeedbackAnswer"></p>
+          </div>
+        </div>
+        <button type="button" class="dkq-btn dkq-btn--primary dkq-next" id="dkqNext" disabled>继续</button>
+      </footer>
+    </section>
+
+    <div class="dkq-result" id="dkqResult" role="dialog" aria-modal="true" aria-labelledby="dkqResultTitle" aria-hidden="true">
+      <div class="dkq-confetti" id="dkqConfetti" aria-hidden="true"></div>
+      <div class="dkq-result-card">
+        <div class="dkq-result-emoji" id="dkqResultEmoji" aria-hidden="true">💔</div>
+        <p class="dkq-result-kicker" id="dkqResultKicker">GAME OVER</p>
+        <h2 class="dkq-result-title" id="dkqResultTitle">生命值耗尽</h2>
+        <p class="dkq-result-desc" id="dkqResultDesc"></p>
+        <div class="dkq-result-stats" id="dkqResultStats"></div>
+        <div class="dkq-result-actions">
+          <button type="button" class="dkq-btn dkq-btn--primary" id="dkqRestart">🔄 重新开始</button>
+          <button type="button" class="dkq-btn dkq-btn--ghost" id="dkqExit">返回大厅</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ============================================================
+     DuoBang KPP 驾考闯关 · Undang-Quiz（独立模块 · markup end）
+     ============================================================ -->
+
+
+<!-- ============================================================
+     DuoBang 街机训练营 · 100M DASH（独立模块 · start）
+     ============================================================ -->
+<div id="arcadeOverlay" class="arcade" hidden aria-hidden="true">
+  <div class="arcade-shell" id="arcadeShell" role="dialog" aria-modal="true" aria-labelledby="arcadeTitle">
+    <header class="arcade-head">
+      <div class="arcade-brand">
+        <span class="arcade-brand-badge" aria-hidden="true">🎮</span>
+        <div>
+          <p class="arcade-kicker">ARCADE CAMP · 100M DASH</p>
+          <h2 id="arcadeTitle">街机训练营</h2>
+        </div>
+      </div>
+      <div class="arcade-head-right">
+        <span class="arcade-pb-chip"><span>PB</span><strong id="arcadePb">—</strong></span>
+        <button type="button" class="arcade-close" id="arcadeClose" aria-label="退出街机训练营">✕</button>
+      </div>
+    </header>
+
+    <div class="arcade-stage" id="arcadeStage">
+      <canvas id="arcadeCanvas" class="arcade-canvas" aria-label="2D 侧视 100 米短跑比赛画面"></canvas>
+      <div class="arcade-vignette" aria-hidden="true"></div>
+      <div class="arcade-scan" aria-hidden="true"></div>
+
+      <div class="arcade-hud" aria-hidden="true">
+        <div class="arcade-hud-top">
+          <div class="arcade-hud-distance">
+            <span class="arcade-hud-label">DISTANCE</span>
+            <div class="arcade-distance-line"><strong id="arcadeDistance">0.0</strong><span>m</span></div>
+            <div class="arcade-progress"><i id="arcadeProgress"></i></div>
+          </div>
+          <div class="arcade-hud-timer">
+            <span class="arcade-hud-label">RACE TIME</span>
+            <div><strong id="arcadeTime">0.00</strong><span>s</span></div>
+          </div>
+        </div>
+        <div class="arcade-hud-bottom">
+          <div class="arcade-hud-cell">
+            <span class="arcade-hud-label">SPEED</span>
+            <strong><span id="arcadeSpeed">0.0</span><small>m/s</small></strong>
+          </div>
+          <div class="arcade-hud-cell arcade-hud-cell--stamina">
+            <span class="arcade-hud-label">STAMINA</span>
+            <div class="arcade-stamina"><i id="arcadeStamina"></i></div>
+            <small id="arcadeStaminaText">100%</small>
+          </div>
+          <div class="arcade-hud-cell">
+            <span class="arcade-hud-label">RHYTHM</span>
+            <strong id="arcadeRhythm" class="arcade-rhythm">待命</strong>
+            <small><span id="arcadeSteps">0</span> 步</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="arcade-lights" id="arcadeLights" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="arcade-call" id="arcadeCall" role="status" aria-live="assertive">各就各位</div>
+      <div class="arcade-subcall" id="arcadeSubcall">准备好，听发令枪</div>
+
+      <div class="arcade-intro" id="arcadeIntro">
+        <div class="arcade-intro-card">
+          <p class="arcade-kicker">100M DASH · SINGLE PLAYER</p>
+          <h3>把节奏，踩进 10 秒。</h3>
+          <p class="arcade-intro-desc">红灯亮起前抢跑会犯规。A / D 交替踏地，稳定节奏比乱按更快。</p>
+          <div class="arcade-rule-chips">
+            <span><b>01</b> 听枪起跑</span>
+            <span><b>02</b> 左右交替</span>
+            <span><b>03</b> 稳住体力</span>
+          </div>
+          <button type="button" class="arcade-btn arcade-btn--gold" id="arcadeStart">开始比赛 <span>→</span></button>
+          <p class="arcade-intro-hint">电脑按 A / D · 手机点下方左右按钮</p>
+        </div>
+      </div>
+
+      <div class="arcade-result" id="arcadeResult" hidden>
+        <div class="arcade-result-card">
+          <p class="arcade-kicker" id="arcadeResultKicker">RACE COMPLETE</p>
+          <div class="arcade-result-medal" id="arcadeMedal" aria-hidden="true">🏁</div>
+          <div class="arcade-result-time"><strong id="arcadeResultTime">0.00</strong><span>秒</span></div>
+          <p class="arcade-result-line" id="arcadeResultPb">已写入田径记录</p>
+          <div class="arcade-result-stats" id="arcadeResultStats"></div>
+          <div class="arcade-result-actions">
+            <button type="button" class="arcade-btn arcade-btn--gold" id="arcadeAgain">再跑一次</button>
+            <button type="button" class="arcade-btn arcade-btn--ghost" id="arcadeExit">返回 Hub</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arcade-false" id="arcadeFalse" hidden>
+        <div class="arcade-false-card">
+          <span class="arcade-false-icon" aria-hidden="true">🚫</span>
+          <strong>抢跑犯规</strong>
+          <p>红灯亮起前不能出发。深呼吸，重新听枪。</p>
+          <button type="button" class="arcade-btn arcade-btn--gold" id="arcadeFalseRetry">重新起跑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="arcade-controls" aria-label="左右脚交替踏步控制">
+      <button type="button" class="arcade-step arcade-step--left" data-foot="L" id="arcadeFootL" aria-keyshortcuts="A">
+        <span class="arcade-step-key">A</span>
+        <span class="arcade-step-copy"><strong>左脚</strong><small>STEP L</small></span>
+        <span class="arcade-step-pulse" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="arcade-step arcade-step--right" data-foot="R" id="arcadeFootR" aria-keyshortcuts="D">
+        <span class="arcade-step-key">D</span>
+        <span class="arcade-step-copy"><strong>右脚</strong><small>STEP R</small></span>
+        <span class="arcade-step-pulse" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <p class="arcade-tip"><span aria-hidden="true">⚡</span> 起跑灯变绿后开始 · A / D 交替踏步 · 稳定节奏恢复体力</p>
+  </div>
+</div>
+<!-- ============================================================
+     DuoBang 街机训练营 · 100M DASH（独立模块 · end）
+     ============================================================ -->
+
+<script id="dbKppQuizScript" src="js/kpp-quiz.js"></script>
+<script id="dbHomeDefaultsScript">
+/* 首页极简默认值：只在缺失时补齐，不覆盖已有用户数据；语言与首次引导交给橙色开屏 + 语言轮盘 */
+(function () {
+  try {
+    var s = window.localStorage;
+    if (!s.getItem('duobang_home_profile_v1')) s.setItem('duobang_home_profile_v1', JSON.stringify({ name: '许文康', handle: 'khor' }));
+    if (!s.getItem('duobang_track_profile')) s.setItem('duobang_track_profile', JSON.stringify({ name: '许文康' }));
+  } catch (e) {}
+})();
+</script>
+<script id="dbHomeI18nScript" src="js/home-i18n.js"></script>
+<script id="dbUiRefactorScript" src="js/ui-refactor.js"></script>
+<script id="dbuiSettingsScript" src="js/settings.js"></script>
+
+<script id="dbTrack2Script" src="js/track.js"></script>
+<script id="dbHomePlanScript" src="js/home-plan.js"></script>
+<script id="dbHomeMinimalScript" src="js/home-minimal.js"></script>
+<script id="dbHomeOnboardingScript" src="js/home-onboarding.js"></script>
+<script id="dbArcadeScript" src="js/arcade.js"></script>
+
+
+
+<script id="dbArenaScript" src="js/arena.js"></script>
+
+
+
+<script id="dbRecycleAdminRuntime" src="js/recycle-admin.js"></script>
+</body>
+</html>
